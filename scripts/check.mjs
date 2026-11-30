@@ -26,7 +26,8 @@ const referenced = [
     ...Object.values(manifest.action?.default_icon || {}),
     manifest.action?.default_popup,
     manifest.options_ui?.page,
-    ...(manifest.content_scripts || []).flatMap((c) => [...(c.js || []), ...(c.css || [])])
+    ...(manifest.content_scripts || []).flatMap((c) => [...(c.js || []), ...(c.css || [])]),
+    ...(manifest.web_accessible_resources || []).flatMap((w) => w.resources)
 ].filter(Boolean);
 for (const f of referenced) if (!existsSync(join(root, f))) errors.push(`Manifest verweist auf fehlende Datei: ${f}`);
 

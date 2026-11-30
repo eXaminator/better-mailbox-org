@@ -16,8 +16,8 @@ src/shared/defaults.js        Standard-Einstellungen, Katalog der Hover-Buttons,
 src/shared/icons.js           Bootstrap-Icons (wie im OX-UI)
 src/content/main.js           Einstieg: Einstellungen laden, Badge starten, Seiten-Code einschleusen
 src/content/favicon-badge.js  Favicon-Badge (liest nur das DOM)
-src/page/mail-enhancements.js Avatar-Auswahl & Hover-Aktionen; läuft im Seitenkontext
-src/options/                  Einstellungsseite (auch als Toolbar-Popup)
+src/page/mail-enhancements.js Avatar-Auswahl & Hover-Aktionen; läuft als web_accessible_resource im Seitenkontext
+src/options/                  Einstellungsseite (eigener Tab, auch als Toolbar-Popup)
 scripts/build.mjs             baut dist/chrome, dist/firefox und die ZIP-Pakete
 scripts/make-icons.mjs        erzeugt icons/*.png
 scripts/check.mjs             statische Prüfung (Syntax, Manifest, Dateien)
@@ -26,7 +26,7 @@ test/e2e.mjs                  End-to-End-Test: lädt dist/chrome in Chromium geg
 reference/                    die ursprünglichen Userscripts
 ```
 
-**Warum Seitenkontext?** OX 8 besteht aus ES-Modulen ohne globales `require()`. Damit Archivieren, Löschen usw. genau wie die Toolbar funktionieren (Rückfragen, Konversationen, Papierkorb-Logik), lädt `mail-enhancements.js` per `import()` OX' eigene Module. Das geht nur aus der Seite heraus: `main.js` hängt die Funktion als `<script type="module">` ein. Die Module werden erst geladen, wenn die Mail-Liste sichtbar ist, weil ein `import()` während des OX-Boots die Anmeldung zerstört.
+**Warum Seitenkontext?** OX 8 besteht aus ES-Modulen ohne globales `require()`. Damit Archivieren, Löschen usw. genau wie die Toolbar funktionieren (Rückfragen, Konversationen, Papierkorb-Logik), lädt `mail-enhancements.js` per `import()` OX' eigene Module. Das geht nur aus der Seite heraus: `main.js` hängt die Datei als `<script src="chrome-extension://…">` ein (Inline-Scripts blockiert Chrome bei MV3 über die CSP der Erweiterung). Die Module werden erst geladen, wenn die Mail-Liste sichtbar ist, weil ein `import()` während des OX-Boots die Anmeldung zerstört.
 
 ## Bauen
 

@@ -1,17 +1,22 @@
 /*
  * Mail-Liste: Avatar-Auswahl & Hover-Aktionen (portiert aus dem Userscript v2.5).
  *
- * Diese Funktion läuft NICHT im Content-Script-Kontext. main.js wandelt sie per toString() in Text um
- * und hängt sie als <script type="module"> in die Seite. Nur so kann sie per import() OX' eigene
- * ES-Module laden (gleiche URL = gleiche Instanz wie in der App). Sie muss deshalb komplett
- * eigenständig sein: keine Verweise auf Variablen außerhalb der Funktion.
+ * Läuft NICHT als Content-Script, sondern im Kontext der Seite: main.js hängt diese Datei als
+ * <script src="chrome-extension://…"> ein (web_accessible_resources). Nur so kann sie per import()
+ * OX' eigene ES-Module laden (gleiche URL = gleiche Instanz wie in der App).
+ * Inline-Scripts gehen nicht: Chrome prüft sie bei MV3 gegen die CSP der Erweiterung und blockiert sie.
+ * Die Einstellungen kommen als JSON im Attribut data-bmo-config des <script>-Elements.
  *
  * Für OX App Suite 8 (app.mailbox.org, Stand 2026-11). Genutzte Module:
  *   io.ox/mail/api.js, io.ox/mail/util.js, io.ox/core/extensions.js,
  *   io.ox/backbone/views/actions/util.js, io.ox/core/desktop.js, io.ox/mail/actions/categories.js
  */
-globalThis.BMO_pageMain = function BMO_pageMain(CONFIG) {
+(function () {
     'use strict';
+    const script = document.currentScript;
+    if (!script || !script.dataset.bmoConfig) return;
+    const CONFIG = JSON.parse(script.dataset.bmoConfig);
+    script.remove();
     if (window.__bmoMailEnhancements) return;
     window.__bmoMailEnhancements = true;
 
@@ -343,4 +348,4 @@ ${ITEM}:hover > .bmo-actions { display: flex; }
 
         console.info(TAG, 'Mail-Erweiterungen aktiv (OX 8)', { avatarSelect: AVATARS, hoverButtons: HOVER ? BUTTONS : [] });
     }
-};
+})();

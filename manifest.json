@@ -20,11 +20,20 @@
             "js": [
                 "src/shared/icons.js",
                 "src/shared/defaults.js",
-                "src/page/mail-enhancements.js",
                 "src/content/favicon-badge.js",
                 "src/content/main.js"
             ],
             "run_at": "document_idle"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "src/page/mail-enhancements.js"
+            ],
+            "matches": [
+                "https://*.mailbox.org/*"
+            ]
         }
     ],
     "action": {

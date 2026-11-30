@@ -55,28 +55,30 @@ globalThis.BMO_faviconBadge = (() => {
 
         const seq = ++drawSeq;
         const img = new Image();
-        img.onerror = () => LOG('Favicon nicht ladbar:', originalIcon);
-        img.onload = () => {
-            if (seq !== drawSeq) return;
-            const c = document.createElement('canvas');
-            c.width = c.height = 32;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, 32, 32);
-            const text = count > 99 ? '99+' : String(count);
-            ctx.font = 'bold 18px sans-serif';
-            const w = Math.max(18, ctx.measureText(text).width + 8);
-            ctx.fillStyle = count === 0 ? cfg.faviconZeroColor : cfg.faviconColor;
-            ctx.beginPath();
-            ctx.roundRect(32 - w, 12, w, 20, 10);
-            ctx.fill();
-            ctx.fillStyle = '#fff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(text, 32 - w / 2, 23);
-            setIcon(c.toDataURL('image/png'));
-            LOG('Badge gesetzt:', text);
-        };
+        // Lässt sich das Original nicht laden, steht das Badge eben allein im Tab
+        img.onerror = () => { LOG('Favicon nicht ladbar:', originalIcon); if (seq === drawSeq) render(count, null); };
+        img.onload = () => { if (seq === drawSeq) render(count, img); };
         img.src = originalIcon;
+    }
+
+    function render(count, img) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 32;
+        const ctx = c.getContext('2d');
+        if (img) ctx.drawImage(img, 0, 0, 32, 32);
+        const text = count > 99 ? '99+' : String(count);
+        ctx.font = 'bold 18px sans-serif';
+        const w = Math.max(18, ctx.measureText(text).width + 8);
+        ctx.fillStyle = count === 0 ? cfg.faviconZeroColor : cfg.faviconColor;
+        ctx.beginPath();
+        ctx.roundRect(32 - w, 12, w, 20, 10);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 32 - w / 2, 23);
+        setIcon(c.toDataURL('image/png'));
+        LOG('Badge gesetzt:', text);
     }
 
     function update() {
