@@ -92,24 +92,56 @@ ${ITEM}:hover > .bmo-actions { display: flex; }
             const t = setInterval(() => { if (ready()) { clearInterval(t); resolve(); } }, 500);
         });
     }
+    // OX-Module laden. Direktes import() klappt in Chrome. Firefox lädt import() aus einer moz-extension://-Datei
+    // mit den Rechten der Erweiterung, und das scheitert. Dann übernimmt ein kleines Inline-Modul der Seite das
+    // Laden und reicht die Module über eine einmalige window-Variable durch.
+    let viaPage = false;
+    function importModule(path) {
+        if (viaPage) return importViaPage(path);
+        return import(BASE + path).catch((e) => {
+            console.info(TAG, 'import() direkt nicht möglich (' + (e && e.message) + '), lade über die Seite');
+            viaPage = true;
+            return importViaPage(path);
+        });
+    }
+    function importViaPage(path) {
+        return new Promise((resolve, reject) => {
+            const key = '__bmoImport_' + Math.random().toString(36).slice(2);
+            // Blockiert eine CSP das Inline-Modul, käme nie eine Antwort
+            const timer = setTimeout(() => { delete window[key]; reject(new Error('Inline-Modul für ' + path + ' lief nicht (CSP?)')); }, 10000);
+            window[key] = {
+                resolve: (m) => { clearTimeout(timer); resolve(m); },
+                reject: (e) => { clearTimeout(timer); reject(e); }
+            };
+            const s = document.createElement('script');
+            s.type = 'module';
+            s.textContent = 'const h = window[' + JSON.stringify(key) + ']; delete window[' + JSON.stringify(key) + '];\n' +
+                'import(' + JSON.stringify(BASE + path) + ').then(h.resolve, h.reject);';
+            document.head.appendChild(s);
+            s.remove();
+        });
+    }
+    const errText = (e) => (e && (e.message || String(e))) || 'unbekannter Fehler';
+
     whenMailListReady()
         .then(() => new Promise((r) => setTimeout(r, 1500))) // OX nach dem ersten Rendern noch kurz in Ruhe lassen
-        .then(() => {
+        .then(async () => {
             console.info(TAG, 'Mail-Liste da, lade OX-Module …');
+            const api = await importModule('io.ox/mail/api.js'); // zuerst allein: entscheidet, ob direkt oder über die Seite
             return Promise.all([
-                import(BASE + 'io.ox/mail/api.js'),
-                import(BASE + 'io.ox/mail/util.js'),
-                import(BASE + 'io.ox/core/extensions.js'),
-                import(BASE + 'io.ox/backbone/views/actions/util.js'),
-                import(BASE + 'io.ox/core/desktop.js').catch((e) => { console.warn(TAG, 'desktop.js', e); return {}; })
+                api,
+                importModule('io.ox/mail/util.js'),
+                importModule('io.ox/core/extensions.js'),
+                importModule('io.ox/backbone/views/actions/util.js'),
+                importModule('io.ox/core/desktop.js').catch((e) => { console.warn(TAG, 'desktop.js: ' + errText(e)); return {}; })
             ]);
         })
         .then(([apiMod, utilMod, extMod, actMod, deskMod]) => {
             // categories.js erst beim ersten Klick auf den Stern laden
-            const loadCategories = () => import(BASE + 'io.ox/mail/actions/categories.js');
+            const loadCategories = () => importModule('io.ox/mail/actions/categories.js');
             init(apiMod.default, utilMod, extMod.default, actMod, deskMod.ox || window.ox, loadCategories);
         })
-        .catch((e) => console.error(TAG, 'Start fehlgeschlagen', e));
+        .catch((e) => console.error(TAG, 'Start fehlgeschlagen: ' + errText(e), e));
 
     function init(api, util, ext, actions, ox, categories) {
         const notify = (msg) => { console.warn(TAG, msg); };
