@@ -70,3 +70,7 @@ Das Favicon-Badge loggt auf Debug-Ebene (`[better-mailbox/badge]`, in der Konsol
 ## Datenschutz
 
 Die Erweiterung erhebt und überträgt keine Daten. Siehe [PRIVACY.md](PRIVACY.md).
+
+## Lizenz
+
+[MIT](LICENSE)
