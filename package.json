@@ -11,10 +11,12 @@
         "lint:firefox": "web-ext lint --source-dir dist/firefox",
         "run:firefox": "web-ext run --source-dir dist/firefox --start-url https://app.mailbox.org/appsuite/",
         "test:e2e": "node test/e2e.mjs",
-        "test": "npm run check && npm run build && npm run test:e2e"
+        "test": "npm run check && npm run build && npm run test:e2e && npm run test:e2e:firefox",
+        "test:e2e:firefox": "node test/e2e-firefox.mjs"
     },
     "devDependencies": {
         "playwright": "1.65.1",
+        "puppeteer-core": "25.19.0",
         "web-ext": "10.8.0"
     },
     "engines": {

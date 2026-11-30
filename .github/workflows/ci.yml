@@ -41,6 +41,19 @@ jobs:
         env:
           E2E_OUT: test-results
 
+      - name: Firefox installieren
+        if: success() || failure()
+        run: |
+          out=$(npx --yes @puppeteer/browsers@3.3.0 install firefox@stable --path "$RUNNER_TEMP/browsers" | tail -1)
+          echo "$out"
+          echo "FIREFOX_BIN=${out#* }" >> "$GITHUB_ENV"
+
+      - name: End-to-End-Test in Firefox
+        if: success() || failure()
+        run: npm run test:e2e:firefox
+        env:
+          E2E_OUT: test-results
+
       - name: Pakete hochladen
         uses: actions/upload-artifact@v5
         with:
