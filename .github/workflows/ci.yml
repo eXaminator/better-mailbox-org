@@ -114,4 +114,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip $(ls dist/*.xpi 2>/dev/null) \
-            --title "Better mailbox.org ${GITHUB_REF_NAME}" --generate-notes
+            --title "Better Webmail for mailbox.org ${GITHUB_REF_NAME}" --generate-notes

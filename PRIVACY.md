@@ -1,8 +1,8 @@
-# Privacy Policy – Better mailbox.org
+# Privacy Policy – Better Webmail for mailbox.org
 
 _Last updated: November 30, 2026_
 
-Better mailbox.org is an unofficial browser extension that adds features to the mailbox.org webmail. It is not affiliated with or endorsed by mailbox.org.
+Better Webmail for mailbox.org is an unofficial browser extension that adds features to the mailbox.org webmail. It is not affiliated with or endorsed by mailbox.org.
 
 ## Data the extension collects
 

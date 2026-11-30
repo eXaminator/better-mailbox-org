@@ -1,6 +1,6 @@
-# Better mailbox.org
+# Better Webmail for mailbox.org
 
-Browser-Erweiterung für Chrome und Firefox (Manifest V3), die der mailbox.org-Webmail (OX App Suite 8) ein paar Funktionen hinzufügt:
+Inoffizielle Browser-Erweiterung für Chrome und Firefox (Manifest V3), die der mailbox.org-Webmail (OX App Suite 8) ein paar Funktionen hinzufügt. Kein offizielles Produkt von mailbox.org.
 
 - **Avatar-Auswahl:** Ein Klick auf den Avatar wählt die Mail aus (Häkchen statt Bild), ohne sie zu öffnen. Shift-Klick wählt einen Bereich.
 - **Hover-Aktionen:** Beim Überfahren einer Zeile erscheint eine Leiste mit frei wählbaren Buttons: Archivieren, Löschen, Gelesen/Ungelesen, Stern (Kategorie oder Farbmarkierung), Spam/Kein Spam, Verschieben, Antworten, Allen antworten, Weiterleiten. Buttons, die OX für eine Mail nicht anbietet (z. B. Archivieren im Archiv), blendet die Leiste aus.
