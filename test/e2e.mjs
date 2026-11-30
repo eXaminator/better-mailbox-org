@@ -159,6 +159,14 @@ const calls = (page) => page.evaluate(() => window.__calls);
         const stored = await page.evaluate(() => chrome.storage.sync.get('hoverButtons'));
         assert.deepEqual(stored.hoverButtons, ['archive', 'seen', 'reply', 'spam', 'favorite']);
     });
+
+    await step('Zahl im Tab-Titel lässt sich einschalten', async () => {
+        assert.equal(await page.locator('input[name="titleCount"]').isChecked(), false, 'Standard sollte aus sein');
+        await page.click('input[name="titleCount"]');
+        await page.waitForTimeout(200);
+        const stored = await page.evaluate(() => chrome.storage.sync.get('titleCount'));
+        assert.equal(stored.titleCount, true);
+    });
     await page.close();
 }
 
@@ -185,6 +193,12 @@ const calls = (page) => page.evaluate(() => window.__calls);
         await page.waitForTimeout(150);
         await page.click('.bmo-actions button[data-bmo="reply"]');
         assert.ok((await calls(page)).some((x) => x[0] === 'invoke' && x[1] === 'io.ox/mail/actions/reply' && x[2].length === 1));
+    });
+
+    await step('Tab-Titel zeigt die Zahl ungelesener Mails und behält sie bei Titelwechseln', async () => {
+        await page.waitForFunction(() => document.title === '(3) mailbox.org Mock', null, { timeout: 5000 });
+        await page.evaluate(() => { document.title = 'Entwürfe - mailbox.org'; });
+        await page.waitForFunction(() => document.title === '(3) Entwürfe - mailbox.org', null, { timeout: 5000 });
     });
     await page.close();
 }

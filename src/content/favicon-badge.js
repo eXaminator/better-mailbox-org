@@ -103,5 +103,5 @@ globalThis.BMO_faviconBadge = (() => {
         }
     }
 
-    return { configure };
+    return { configure, readCount };
 })();

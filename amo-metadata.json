@@ -1,18 +1,28 @@
 {
     "default_locale": "en-US",
-    "name": { "en-US": "Better Webmail for mailbox.org" },
+    "name": {
+        "en-US": "Better Webmail for mailbox.org"
+    },
     "summary": {
         "en-US": "Unofficial add-on for the mailbox.org webmail: select mails via avatar, a configurable hover action bar and an unread badge on the tab icon."
     },
     "description": {
-        "en-US": "Better Webmail for mailbox.org adds a few small features to the mailbox.org webmail (OX App Suite) that make working through your inbox faster.\n\nFEATURES\n\n• Select by avatar: Click a sender's avatar to select a message without opening it. The avatar turns into a checkmark, so selecting several messages is quick. Shift-click selects a range.\n\n• Hover action bar: Move the pointer over a message to get quick buttons. You choose which buttons appear and in what order: Archive, Delete, Mark read/unread, Star (category or color flag), Spam/Not spam, Move, Reply, Reply all, Forward. Buttons that don't apply to a message, such as Archive inside the archive folder, are hidden automatically.\n\n• Unread badge: The number of unread messages in your inbox appears on the tab icon, so you see new mail at a glance even when the tab isn't active.\n\nSETTINGS\n\nEvery feature can be turned on or off on the settings page. A live preview shows the action bar while you pick its buttons.\n\nPRIVACY\n\nThe add-on runs only on the mailbox.org webmail and works entirely in your browser. It collects no data, has no tracking and doesn't contact any server.\n\nSource code: https://github.com/eXaminator/better-mailbox-org\n\nThis is an unofficial add-on. It isn't affiliated with or endorsed by mailbox.org."
+        "en-US": "Better Webmail for mailbox.org adds a few small features to the mailbox.org webmail (OX App Suite) that make working through your inbox faster.\n\nFEATURES\n\n• Select by avatar: Click a sender's avatar to select a message without opening it. The avatar turns into a checkmark, so selecting several messages is quick. Shift-click selects a range.\n\n• Hover action bar: Move the pointer over a message to get quick buttons. You choose which buttons appear and in what order: Archive, Delete, Mark read/unread, Star (category or color flag), Spam/Not spam, Move, Reply, Reply all, Forward. Buttons that don't apply to a message, such as Archive inside the archive folder, are hidden automatically.\n\n• Unread badge: The number of unread messages in your inbox appears on the tab icon, so you see new mail at a glance even when the tab isn't active. Optionally, the count can also be shown in the tab title, e.g. \"(3) Inbox\".\n\nSETTINGS\n\nEvery feature can be turned on or off on the settings page. A live preview shows the action bar while you pick its buttons.\n\nPRIVACY\n\nThe add-on runs only on the mailbox.org webmail and works entirely in your browser. It collects no data, has no tracking and doesn't contact any server.\n\nSource code: https://github.com/eXaminator/better-mailbox-org\n\nThis is an unofficial add-on. It isn't affiliated with or endorsed by mailbox.org."
     },
-    "categories": { "firefox": ["social-communication"] },
-    "homepage": { "en-US": "https://github.com/eXaminator/better-mailbox-org" },
+    "categories": {
+        "firefox": [
+            "social-communication"
+        ]
+    },
+    "homepage": {
+        "en-US": "https://github.com/eXaminator/better-mailbox-org"
+    },
     "requires_payment": false,
     "version": {
         "license": "MIT",
-        "compatibility": ["firefox"],
+        "compatibility": [
+            "firefox"
+        ],
         "approval_notes": "The add-on only runs on the mailbox.org webmail (OX App Suite 8), which needs a mailbox.org account (a free trial is available). Test: log in at https://app.mailbox.org/appsuite/ and open Mail. The tab icon shows the unread count, hovering a message row shows an action bar, clicking the round avatar selects the message.\n\nCode is not minified or bundled; the package is the repository's src/ folder: https://github.com/eXaminator/better-mailbox-org\n\nWhy src/page/mail-enhancements.js is injected into the page and uses import(): the action bar calls the webmail's own ES modules (mail API, actions), which only exist in the page context. Firefox refuses import() from the moz-extension:// script, so it falls back to a tiny inline <script type=\"module\"> created from page context whose only content is import() of a fixed module path on the same mailbox.org origin. No remote code from other origins is loaded. innerHTML is only used with constant SVG icon strings bundled in src/shared/icons.js."
     }
 }

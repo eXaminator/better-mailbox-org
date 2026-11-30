@@ -9,8 +9,9 @@
 
     let cfg = await BMO_loadSettings();
 
-    // --- Favicon-Badge (DOM-basiert, Änderungen der Einstellungen greifen sofort) ---
+    // --- Favicon-Badge und Zahl im Tab-Titel (DOM-basiert, Änderungen der Einstellungen greifen sofort) ---
     BMO_faviconBadge.configure(cfg);
+    BMO_titleCount.configure(cfg);
 
     // --- Mail-Erweiterungen (Seitenkontext; Änderungen greifen nach dem Neuladen der Seite) ---
     // Die Datei läuft als <script src> im Kontext der Seite und kann so per import() dieselben
@@ -34,5 +35,6 @@
         if (area !== 'sync') return;
         cfg = await BMO_loadSettings();
         BMO_faviconBadge.configure(cfg);
+        BMO_titleCount.configure(cfg);
     });
 })();

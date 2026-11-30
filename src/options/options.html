@@ -9,7 +9,7 @@
 <body>
 <form id="settings">
     <h1><img src="../../icons/icon-32.png" alt="" width="20" height="20"> Better Webmail for mailbox.org</h1>
-    <p class="hint">Änderungen an der Mail-Liste greifen nach dem Neuladen der Webmail, das Tab-Symbol ändert sich sofort.</p>
+    <p class="hint">Änderungen an der Mail-Liste greifen nach dem Neuladen der Webmail, Tab-Symbol und Tab-Titel ändern sich sofort.</p>
 
     <fieldset>
         <legend>Mail-Liste</legend>
@@ -64,13 +64,14 @@
     </fieldset>
 
     <fieldset>
-        <legend>Tab-Symbol</legend>
+        <legend>Tab</legend>
         <label class="row"><input type="checkbox" name="faviconBadge"> Ungelesene Mails im Posteingang als Badge auf dem Favicon</label>
         <div class="sub" data-depends="faviconBadge">
             <label class="row"><input type="checkbox" name="faviconShowZero"> Badge auch bei 0 anzeigen</label>
             <label class="field">Farbe bei ungelesenen Mails <input type="color" name="faviconColor"></label>
             <label class="field" data-depends="faviconShowZero">Farbe bei 0 <input type="color" name="faviconZeroColor"></label>
         </div>
+        <label class="row"><input type="checkbox" name="titleCount"> Ungelesene Mails im Tab-Titel anzeigen, z. B. „(3) Posteingang“</label>
     </fieldset>
 
     <footer>

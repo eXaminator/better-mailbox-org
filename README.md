@@ -5,6 +5,7 @@ Inoffizielle Browser-Erweiterung für Chrome und Firefox (Manifest V3), die der 
 - **Avatar-Auswahl:** Ein Klick auf den Avatar wählt die Mail aus (Häkchen statt Bild), ohne sie zu öffnen. Shift-Klick wählt einen Bereich.
 - **Hover-Aktionen:** Beim Überfahren einer Zeile erscheint eine Leiste mit frei wählbaren Buttons: Archivieren, Löschen, Gelesen/Ungelesen, Stern (Kategorie oder Farbmarkierung), Spam/Kein Spam, Verschieben, Antworten, Allen antworten, Weiterleiten. Buttons, die OX für eine Mail nicht anbietet (z. B. Archivieren im Archiv), blendet die Leiste aus.
 - **Favicon-Badge:** Die Zahl ungelesener Mails im Posteingang erscheint als Badge auf dem Tab-Symbol.
+- **Zahl im Tab-Titel (optional):** Die Zahl ungelesener Mails steht in Klammern vor dem Tab-Titel, z. B. „(3) Posteingang“.
 
 Alles lässt sich auf der Einstellungsseite einstellen (Toolbar-Symbol oder Add-on-Einstellungen): welche Buttons in der Hover-Leiste erscheinen, in welcher Reihenfolge (mit Live-Vorschau), was der Stern setzt und wie das Favicon-Badge aussieht.
 
@@ -16,6 +17,7 @@ src/shared/defaults.js        Standard-Einstellungen, Katalog der Hover-Buttons,
 src/shared/icons.js           Bootstrap-Icons (wie im OX-UI)
 src/content/main.js           Einstieg: Einstellungen laden, Badge starten, Seiten-Code einschleusen
 src/content/favicon-badge.js  Favicon-Badge (liest nur das DOM)
+src/content/title-count.js    Zahl ungelesener Mails im Tab-Titel
 src/page/mail-enhancements.js Avatar-Auswahl & Hover-Aktionen; läuft als web_accessible_resource im Seitenkontext
 src/options/                  Einstellungsseite (eigener Tab, auch als Toolbar-Popup)
 scripts/build.mjs             baut dist/chrome, dist/firefox und die ZIP-Pakete

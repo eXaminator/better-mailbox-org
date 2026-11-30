@@ -34,7 +34,10 @@ globalThis.BMO_DEFAULTS = Object.freeze({
     faviconBadge: true,
     faviconShowZero: true,
     faviconColor: '#d93025',
-    faviconZeroColor: '#6b7280'
+    faviconZeroColor: '#6b7280',
+
+    // Tab-Titel: Zahl ungelesener Mails in Klammern voranstellen, z. B. „(3) Posteingang“
+    titleCount: false
 });
 
 // Einstellungen laden, mit Standardwerten auffüllen und alte Formate übernehmen
