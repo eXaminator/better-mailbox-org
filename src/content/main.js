@@ -23,7 +23,9 @@
         };
         const s = document.createElement('script');
         s.src = chrome.runtime.getURL('src/page/mail-enhancements.js');
-        s.dataset.bmoConfig = JSON.stringify(pageCfg);
+        // setAttribute statt dataset: In Firefox landet dataset-Zuweisung aus dem Content-Script
+        // u. U. nur im Xray-Wrapper und ist für die Seite unsichtbar.
+        s.setAttribute('data-bmo-config', JSON.stringify(pageCfg));
         s.onerror = () => console.error('[better-mailbox] Seiten-Script konnte nicht geladen werden', s.src);
         (document.head || document.documentElement).appendChild(s);
     }

@@ -14,8 +14,9 @@
 (function () {
     'use strict';
     const script = document.currentScript;
-    if (!script || !script.dataset.bmoConfig) return;
-    const CONFIG = JSON.parse(script.dataset.bmoConfig);
+    const raw = script && script.getAttribute('data-bmo-config');
+    if (!raw) { console.error('[better-mailbox] Seiten-Script ohne Einstellungen geladen – Abbruch'); return; }
+    const CONFIG = JSON.parse(raw);
     script.remove();
     if (window.__bmoMailEnhancements) return;
     window.__bmoMailEnhancements = true;
