@@ -45,7 +45,7 @@ npm test             # alles zusammen
 
 GitHub Actions baut jeden Push und Pull Request: statische Prüfung, Build, `web-ext lint` und der End-to-End-Test in Chromium. Die ZIP-Pakete und Test-Screenshots hängen als Artefakte am Lauf.
 
-**Release:** Version in `manifest.json` **und** `package.json` erhöhen, committen, dann `git tag v1.2.0 && git push --tags`. Der Workflow legt ein GitHub-Release mit beiden ZIPs an. Sind die Repository-Secrets `AMO_JWT_ISSUER` und `AMO_JWT_SECRET` gesetzt (addons.mozilla.org → Developer Hub → „API-Schlüssel verwalten“), signiert er zusätzlich ein Firefox-`.xpi` (unlisted), das sich dauerhaft installieren lässt.
+**Release:** Version in `manifest.json` **und** `package.json` erhöhen, committen, dann `git tag vX.Y.Z && git push --tags`. Der Workflow legt ein GitHub-Release mit beiden ZIPs an und reicht die Firefox-Version bei addons.mozilla.org als öffentlichen Eintrag (listed) ein, sofern die Secrets `AMO_JWT_ISSUER` und `AMO_JWT_SECRET` gesetzt sind. Store-Texte, Kategorie und Lizenz für Firefox stehen in `amo-metadata.json`. Jede Versionsnummer lässt sich bei AMO nur einmal verwenden.
 
 ## Installieren (Entwicklung)
 

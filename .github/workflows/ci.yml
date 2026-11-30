@@ -99,19 +99,21 @@ jobs:
 
       - run: npm run build
 
-      # Optional: signiertes .xpi für Firefox (dauerhaft installierbar). Braucht die Secrets
-      # AMO_JWT_ISSUER und AMO_JWT_SECRET (addons.mozilla.org → Developer Hub → API-Schlüssel).
-      - name: Firefox-Add-on signieren (unlisted)
+      # Firefox: neue Version auf addons.mozilla.org einreichen (öffentlicher Eintrag, „listed“).
+      # Braucht die Secrets AMO_JWT_ISSUER und AMO_JWT_SECRET. Listing-Texte, Kategorie und Lizenz
+      # kommen aus amo-metadata.json und werden bei jeder Einreichung mit übertragen.
+      # Mozilla prüft die Version danach; die CI wartet nicht darauf (--approval-timeout 0).
+      # Jede Versionsnummer gibt es bei AMO nur einmal (1.0.0 ist schon als unlisted vergeben).
+      - name: Firefox-Add-on bei AMO einreichen (listed)
         if: env.AMO_JWT_ISSUER != ''
         run: |
-          npx web-ext sign --source-dir dist/firefox --channel unlisted \
-            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
-            --artifacts-dir dist/signed
-          for f in dist/signed/*.xpi; do mv "$f" "dist/better-mailbox-org-firefox-${GITHUB_REF_NAME#v}.xpi"; done
+          npx web-ext sign --source-dir dist/firefox --channel listed \
+            --amo-metadata amo-metadata.json --approval-timeout 0 \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
 
       - name: GitHub-Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip $(ls dist/*.xpi 2>/dev/null) \
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --title "Better Webmail for mailbox.org ${GITHUB_REF_NAME}" --generate-notes

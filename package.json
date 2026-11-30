@@ -1,6 +1,6 @@
 {
     "name": "better-mailbox-org",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "private": true,
     "description": "Browser-Erweiterung (Chrome & Firefox) mit Zusatzfunktionen für die mailbox.org-Webmail",
     "type": "module",
