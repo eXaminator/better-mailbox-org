@@ -66,3 +66,7 @@ In der Konsole der Webmail (F12) nach `better-mailbox` filtern. Erwartete Reihen
 3. `[better-mailbox] Mail-Erweiterungen aktiv (OX 8)`
 
 Das Favicon-Badge loggt auf Debug-Ebene (`[better-mailbox/badge]`, in der Konsole „Ausführlich“ aktivieren).
+
+## Datenschutz
+
+Die Erweiterung erhebt und überträgt keine Daten. Siehe [PRIVACY.md](PRIVACY.md).
