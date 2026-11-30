@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Prüfen, bauen, testen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Statische Prüfung
+        run: npm run check
+
+      - name: Bauen (Chrome + Firefox)
+        run: npm run build
+
+      - name: Firefox-Lint (web-ext)
+        run: npx web-ext lint --source-dir dist/firefox --output text
+
+      - name: Chromium für Playwright installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-End-Test (Extension gegen OX-Nachbau)
+        run: npm run test:e2e
+        env:
+          E2E_OUT: test-results
+
+      - name: Pakete hochladen
+        uses: actions/upload-artifact@v5
+        with:
+          name: better-mailbox-org-${{ github.sha }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Test-Screenshots hochladen
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: ignore
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tag passt zur Version im Manifest
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu manifest.json (${version})"
+            exit 1
+          fi
+
+      - run: npm run build
+
+      # Optional: signiertes .xpi für Firefox (dauerhaft installierbar). Braucht die Secrets
+      # AMO_JWT_ISSUER und AMO_JWT_SECRET (addons.mozilla.org → Developer Hub → API-Schlüssel).
+      - name: Firefox-Add-on signieren (unlisted)
+        if: env.AMO_JWT_ISSUER != ''
+        run: |
+          npx web-ext sign --source-dir dist/firefox --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
+            --artifacts-dir dist/signed
+          for f in dist/signed/*.xpi; do mv "$f" "dist/better-mailbox-org-firefox-${GITHUB_REF_NAME#v}.xpi"; done
+
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip $(ls dist/*.xpi 2>/dev/null) \
+            --title "Better mailbox.org ${GITHUB_REF_NAME}" --generate-notes

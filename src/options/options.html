@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Better mailbox.org – Einstellungen</title>
+    <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<form id="settings">
+    <h1><img src="../../icons/icon-32.png" alt="" width="20" height="20"> Better mailbox.org</h1>
+    <p class="hint">Änderungen an der Mail-Liste greifen nach dem Neuladen der Webmail, das Tab-Symbol ändert sich sofort.</p>
+
+    <fieldset>
+        <legend>Mail-Liste</legend>
+        <label class="row"><input type="checkbox" name="avatarSelect"> Klick auf den Avatar wählt die Mail aus</label>
+    </fieldset>
+
+    <fieldset>
+        <legend>Hover-Leiste</legend>
+        <label class="row"><input type="checkbox" name="hoverActions"> Aktions-Leiste beim Überfahren einer Zeile anzeigen</label>
+        <div data-depends="hoverActions">
+            <div class="preview-wrap">
+                <span class="hint">Vorschau</span>
+                <div class="preview-row">
+                    <span class="preview-text">Absender · Betreff der Mail</span>
+                    <div id="hover-preview" class="bar" aria-label="Vorschau der Hover-Leiste"></div>
+                </div>
+            </div>
+            <p class="hint">Buttons an- und abhaken, mit den Pfeilen sortieren. Buttons, die OX für eine Mail nicht anbietet (z. B. Archivieren im Archiv), werden in der Leiste automatisch ausgeblendet.</p>
+            <ul id="hover-buttons" class="picker"></ul>
+        </div>
+    </fieldset>
+
+    <fieldset id="favorite-settings">
+        <legend>Stern-Button</legend>
+        <label class="field">Stern setzt
+            <select name="favoriteMode">
+                <option value="category">eine Kategorie</option>
+                <option value="color">eine Farbmarkierung</option>
+            </select>
+        </label>
+        <div data-show="favoriteMode=category">
+            <label class="field">Name der Kategorie <input type="text" name="favoriteCategoryName"></label>
+            <label class="field">Kategorie-ID (optional) <input type="text" name="favoriteCategoryId" placeholder="$ct_user_…"></label>
+            <p class="hint">Die ID wird nur gebraucht, wenn die Kategorie nicht über ihren Namen gefunden wird.</p>
+        </div>
+        <div data-show="favoriteMode=color">
+            <label class="field">Farbe
+                <select name="favoriteColor">
+                    <option value="1">Rot</option>
+                    <option value="7">Orange</option>
+                    <option value="10">Gelb</option>
+                    <option value="6">Hellgrün</option>
+                    <option value="3">Grün</option>
+                    <option value="9">Hellblau</option>
+                    <option value="2">Blau</option>
+                    <option value="5">Violett</option>
+                    <option value="8">Pink</option>
+                    <option value="4">Grau</option>
+                </select>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Tab-Symbol</legend>
+        <label class="row"><input type="checkbox" name="faviconBadge"> Ungelesene Mails im Posteingang als Badge auf dem Favicon</label>
+        <div class="sub" data-depends="faviconBadge">
+            <label class="row"><input type="checkbox" name="faviconShowZero"> Badge auch bei 0 anzeigen</label>
+            <label class="field">Farbe bei ungelesenen Mails <input type="color" name="faviconColor"></label>
+            <label class="field" data-depends="faviconShowZero">Farbe bei 0 <input type="color" name="faviconZeroColor"></label>
+        </div>
+    </fieldset>
+
+    <footer>
+        <span id="status" aria-live="polite"></span>
+        <button type="button" id="reset">Standard wiederherstellen</button>
+    </footer>
+</form>
+<script src="../shared/icons.js"></script>
+<script src="../shared/defaults.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

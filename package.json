@@ -1,0 +1,23 @@
+{
+    "name": "better-mailbox-org",
+    "version": "1.1.0",
+    "private": true,
+    "description": "Browser-Erweiterung (Chrome & Firefox) mit Zusatzfunktionen für die mailbox.org-Webmail",
+    "type": "module",
+    "scripts": {
+        "icons": "node scripts/make-icons.mjs",
+        "build": "node scripts/build.mjs",
+        "check": "node scripts/check.mjs",
+        "lint:firefox": "web-ext lint --source-dir dist/firefox",
+        "run:firefox": "web-ext run --source-dir dist/firefox --start-url https://app.mailbox.org/appsuite/",
+        "test:e2e": "node test/e2e.mjs",
+        "test": "npm run check && npm run build && npm run test:e2e"
+    },
+    "devDependencies": {
+        "playwright": "1.65.1",
+        "web-ext": "10.8.0"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

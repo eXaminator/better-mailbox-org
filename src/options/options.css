@@ -1,0 +1,62 @@
+:root {
+    color-scheme: light dark;
+    --accent: #5b689a;
+    --muted: #6b7280;
+    --border: rgba(128, 128, 128, .3);
+    --surface: rgba(128, 128, 128, .07);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body { margin: 0 auto; padding: 14px 16px; min-width: 360px; max-width: 560px; }
+h1 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 4px; }
+
+fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0 12px; padding: 8px 12px 10px; }
+legend { font-weight: 600; padding: 0 4px; }
+
+.row { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+
+.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.field input[type="text"], .field select { width: 190px; box-sizing: border-box; padding: 3px 6px; }
+.field input[type="color"] { width: 44px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: none; }
+
+.sub { margin-left: 24px; }
+.disabled { opacity: .45; }
+.hint { color: var(--muted); font-size: 12px; margin: 4px 0; }
+[hidden] { display: none !important; }
+
+/* Vorschau der Hover-Leiste */
+.preview-wrap { margin: 8px 0 4px; }
+.preview-row {
+    position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 10px;
+    border-radius: 6px; background: var(--surface); border: 1px dashed var(--border);
+}
+.preview-text { color: var(--muted); font-size: 12px; }
+.bar {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    display: flex; gap: 2px; padding: 2px; border-radius: 6px;
+    background: Canvas; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+.bar.empty { color: var(--muted); font-size: 12px; padding: 4px 8px; }
+.bar-btn { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; opacity: .8; }
+
+/* Button-Auswahl */
+.picker { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; }
+.pick + .pick { border-top: 1px solid var(--border); }
+.pick label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; padding: 2px 0; }
+.pick.off label { color: var(--muted); }
+.pick-icon { display: flex; width: 16px; height: 16px; }
+.pick.off .pick-icon { opacity: .5; }
+.moves { display: flex; gap: 2px; }
+.moves button {
+    font: inherit; width: 26px; height: 24px; padding: 0; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: inherit;
+}
+.moves button:hover:not(:disabled) { border-color: var(--accent); }
+.moves button:disabled { opacity: .3; cursor: default; }
+
+footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#status { color: var(--accent); font-size: 12px; }
+#reset { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: transparent; cursor: pointer; color: inherit; }
+#reset:hover { border-color: var(--accent); }
