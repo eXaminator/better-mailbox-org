@@ -1,0 +1,24 @@
+name: Chrome Web Store Status
+
+# Manuell starten (Actions → „Chrome Web Store Status“ → Run workflow): prüft die Chrome-Secrets
+# und zeigt den Status im Chrome Web Store, ohne etwas hochzuladen.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Status abfragen
+        env:
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+        run: node scripts/cws-publish.mjs --status

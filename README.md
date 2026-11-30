@@ -20,7 +20,8 @@ src/page/mail-enhancements.js Avatar-Auswahl & Hover-Aktionen; läuft als web_ac
 src/options/                  Einstellungsseite (eigener Tab, auch als Toolbar-Popup)
 scripts/build.mjs             baut dist/chrome, dist/firefox und die ZIP-Pakete
 scripts/make-icons.mjs        erzeugt icons/*.png
-scripts/check.mjs             statische Prüfung (Syntax, Manifest, Dateien)
+scripts/check.mjs             statische Prüfung (Syntax, Manifest, Dateien, AMO-Metadaten)
+scripts/cws-publish.mjs       Chrome Web Store: hochladen + einreichen bzw. Status (--status)
 test/e2e.mjs                  End-to-End-Test: lädt dist/chrome in Chromium gegen einen OX-Nachbau (test/mock-ox.mjs)
 .github/workflows/ci.yml      GitHub Actions: prüfen, bauen, linten, E2E, Release
 reference/                    die ursprünglichen Userscripts
@@ -46,6 +47,8 @@ npm test             # alles zusammen
 GitHub Actions baut jeden Push und Pull Request: statische Prüfung, Build, `web-ext lint` und der End-to-End-Test in Chromium. Die ZIP-Pakete und Test-Screenshots hängen als Artefakte am Lauf.
 
 **Release:** Version in `manifest.json` **und** `package.json` erhöhen, committen, dann `git tag vX.Y.Z && git push --tags`. Der Workflow legt ein GitHub-Release mit beiden ZIPs an und reicht die Firefox-Version bei addons.mozilla.org als öffentlichen Eintrag (listed) ein, sofern die Secrets `AMO_JWT_ISSUER` und `AMO_JWT_SECRET` gesetzt sind. Store-Texte, Kategorie und Lizenz für Firefox stehen in `amo-metadata.json`. Jede Versionsnummer lässt sich bei AMO nur einmal verwenden.
+
+**Chrome Web Store:** Bei jedem Tag lädt der Job „Chrome Web Store“ die Chrome-ZIP über die Chrome Web Store API v2 hoch und reicht sie zur Prüfung ein (`scripts/cws-publish.mjs`). Er braucht die Secrets `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` und `CWS_SERVICE_ACCOUNT_KEY` (JSON-Schlüssel eines Service-Accounts, der im Developer Dashboard unter Publisher → Einstellungen eingetragen ist). Wartet im Store noch eine ältere Version auf die Prüfung, bricht der Job ab und lässt sich nach der Freigabe einzeln neu starten. Den Workflow „Chrome Web Store Status“ kannst du von Hand starten, um die Secrets zu prüfen, ohne etwas hochzuladen.
 
 ## Installieren (Entwicklung)
 

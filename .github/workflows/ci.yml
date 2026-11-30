@@ -117,3 +117,35 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --title "Better Webmail for mailbox.org ${GITHUB_REF_NAME}" --generate-notes
+
+  # Chrome: neue Version im Chrome Web Store hochladen und zur Prüfung einreichen (API v2, Service-Account).
+  # Eigener Job, damit er sich einzeln neu starten lässt („Re-run failed jobs“): Wartet im Store noch eine
+  # ältere Version auf die Prüfung, bricht er ab und kann nach deren Freigabe erneut laufen.
+  # Braucht die Secrets CWS_PUBLISHER_ID, CWS_EXTENSION_ID und CWS_SERVICE_ACCOUNT_KEY.
+  chrome-store:
+    name: Chrome Web Store
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+      CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.CWS_SERVICE_ACCOUNT_KEY != ''
+
+      - uses: actions/setup-node@v5
+        if: env.CWS_SERVICE_ACCOUNT_KEY != ''
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v5
+        if: env.CWS_SERVICE_ACCOUNT_KEY != ''
+        with:
+          name: better-mailbox-org-${{ github.sha }}
+          path: dist
+
+      - name: Hochladen und einreichen
+        if: env.CWS_SERVICE_ACCOUNT_KEY != ''
+        run: node scripts/cws-publish.mjs "dist/better-mailbox-org-chrome-${GITHUB_REF_NAME#v}.zip"
