@@ -45,15 +45,21 @@
     // ---------- CSS ----------
     const css = [];
     if (AVATARS) css.push(`
-${ITEM} ${AVATAR} { cursor: pointer; transition: box-shadow .1s; }
+${ITEM} ${AVATAR} { cursor: pointer; }
 /* größere, unsichtbare Klickfläche um den Avatar (füllt die Zeilenhöhe; links Platz für den Ungelesen-Punkt).
    Erst nachdem syncChecks() den Avatar positioniert hat (data-bmo-pos), sonst läge sie über der ganzen Zeile. */
 ${ITEM} ${AVATAR}[data-bmo-pos]::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -10px; right: -10px; z-index: 1; cursor: pointer; }
-${ITEM} ${AVATAR}:hover { box-shadow: 0 0 0 2px var(--accent, #5e6da1); }
+/* Hover-Ring INNEN auf dem Avatar (::after über Bild/Initialen): ein äußerer Ring würde in der schmalen Ansicht
+   oben vom Container abgeschnitten, weil der Avatar dort bündig an dessen Oberkante sitzt. */
+${ITEM} ${AVATAR}[data-bmo-pos]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+    box-shadow: inset 0 0 0 2px var(--accent, #5e6da1); opacity: 0; transition: opacity .1s;
+}
+${ITEM} ${AVATAR}[data-bmo-pos]:hover::after { opacity: 1; }
 ${ITEM}.bmo-checked ${AVATAR} {
     background: #fff !important;
     color: rgb(91, 104, 154) !important;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
     display: flex; align-items: center; justify-content: center;
 }
 ${ITEM}.bmo-checked ${AVATAR} > :not(.bmo-check) { display: none !important; }

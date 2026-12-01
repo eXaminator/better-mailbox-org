@@ -231,6 +231,18 @@ async function barOffsets(page, cid) {
         await page.screenshot({ path: join(out, '5-vertical-avatar.png') });
     });
 
+    await step('Layout „vertical“: Hover-Ring liegt innen auf dem Avatar (kann nicht abgeschnitten werden)', async () => {
+        const av = row(page, 'default0/Spam.7').locator('.avatar');
+        await av.hover();
+        await page.waitForTimeout(200);
+        const ring = await av.evaluate((el) => {
+            const a = getComputedStyle(el, '::after');
+            return { shadow: a.boxShadow, opacity: a.opacity, outer: getComputedStyle(el).boxShadow };
+        });
+        assert.ok(ring.shadow.includes('inset') && ring.opacity === '1', JSON.stringify(ring));
+        assert.equal(ring.outer, 'none', 'kein äußerer Ring am Avatar: ' + JSON.stringify(ring));
+    });
+
     await step('Layout „vertical“: Klickfläche reicht neben den Avatar, nicht über die ganze Zeile', async () => {
         const box = await row(page, 'default0/INBOX.101').locator('.avatar').boundingBox();
         await page.mouse.click(box.x + box.width + 8, box.y + box.height / 2);
