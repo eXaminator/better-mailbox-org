@@ -15,10 +15,10 @@ export function indexHtml(unread, layout = 'horizontal') {
     const rows = layout === 'vertical' ? MAILS.map((m) => `
         <li class="list-item selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
             <div class="list-item-checkmark"></div>
-            <div class="list-item-content" style="display:flex;align-items:center;gap:10px"><div class="avatar initials" style="${avatarStyle}">${m.from[0]}</div><b>${m.from}</b> · ${m.subject}</div>
+            <div class="list-item-content" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0"><div class="avatar initials" style="${avatarStyle}">${m.from[0]}</div><div><b>${m.from}</b><br>${m.subject}<br><span style="color:#888">Vorschau der Nachricht …</span></div></div>
             <time style="position:absolute;right:12px;top:14px">12:34</time>
         </li>`).join('') : MAILS.map((m) => `
-        <li class="list-item selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
+        <li class="list-item small selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
             <div class="list-item-checkmark"></div>
             <div class="list-item-column column-1"><div class="avatar initials" style="position:relative;width:24px;height:24px;border-radius:50%;background:#8a9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${m.from[0]}</div></div>
             <div class="list-item-content"><b>${m.from}</b> · ${m.subject}</div>
@@ -33,7 +33,7 @@ export function indexHtml(unread, layout = 'horizontal') {
   .folder-tree li { list-style: none; display: flex; justify-content: space-between; }
   .io-ox-mail-window { flex: 1; }
   ul.list-view { list-style: none; margin: 0; padding: 0; width: 520px; }
-  li.list-item { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-bottom: 1px solid #eee; }
+  li.list-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #eee; }
   li.list-item.selected { background: #5e6da1; color: #fff; }
   .list-item-checkmark { display: none; }
 </style></head><body>

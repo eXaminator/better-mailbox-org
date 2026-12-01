@@ -58,6 +58,15 @@ async function openMail(layout) {
 const row = (page, cid) => page.locator(`li.list-item[data-cid="${cid}"]`);
 const barButtons = (page) => page.$$eval('.bmo-actions button:not([hidden])', (bs) => bs.map((b) => b.dataset.bmo));
 const calls = (page) => page.evaluate(() => window.__calls);
+async function barOffsets(page, cid) {
+    await row(page, cid).locator('.list-item-content').hover();
+    await page.waitForTimeout(150);
+    return page.evaluate((cid) => {
+        const li = document.querySelector(`li.list-item[data-cid="${cid}"]`).getBoundingClientRect();
+        const bar = document.querySelector('.bmo-actions').getBoundingClientRect();
+        return { top: bar.top - li.top, centerDiff: Math.abs((bar.top + bar.height / 2) - (li.top + li.height / 2)), rowHeight: li.height };
+    }, cid);
+}
 
 // ---------- 1) Standard-Einstellungen ----------
 {
@@ -77,6 +86,13 @@ const calls = (page) => page.evaluate(() => window.__calls);
         await page.waitForTimeout(150);
         assert.deepEqual(await barButtons(page), ['archive', 'delete', 'seen', 'favorite']);
         await page.screenshot({ path: join(out, '1-hover-default.png') });
+    });
+
+    await step('Kompakte Zeilen: Hover-Leiste ist vertikal zentriert', async () => {
+        const o = await barOffsets(page, 'default0/INBOX.101');
+        assert.ok(o.centerDiff <= 2, JSON.stringify(o));
+        await row(page, 'default0/INBOX.101').hover();
+        await page.waitForTimeout(100);
     });
 
     await step('Archivieren-Button ruft die OX-Aktion für die Zeile auf', async () => {
@@ -223,6 +239,13 @@ const calls = (page) => page.evaluate(() => window.__calls);
         await page.mouse.click(box.x + 300, box.y + box.height / 2);
         await page.waitForTimeout(100);
         assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'), 'Klick weiter rechts sollte die Mail öffnen');
+    });
+
+    await step('Layout „vertical“: Hover-Leiste sitzt oben rechts', async () => {
+        const o = await barOffsets(page, 'default0/INBOX.102');
+        assert.ok(o.rowHeight > 50, 'Eintrag sollte mehrzeilig sein: ' + JSON.stringify(o));
+        assert.ok(o.top >= 4 && o.top <= 10, 'Leiste sollte oben sitzen: ' + JSON.stringify(o));
+        await page.screenshot({ path: join(out, '6-vertical-hover.png') });
     });
     await page.close();
 }

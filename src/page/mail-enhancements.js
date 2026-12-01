@@ -71,6 +71,8 @@ ${ITEM} { position: relative; }
     color: var(--text, #212529) !important;
 }
 ${ITEM}:hover > .bmo-actions { display: flex; }
+/* Layout „vertical“ (schmale Liste, mehrzeilige Einträge; OX setzt dort keine Klasse „small“): oben rechts statt mittig */
+${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; }
 .bmo-actions button {
     all: unset; box-sizing: border-box; width: 28px; height: 28px;
     display: flex; align-items: center; justify-content: center;
