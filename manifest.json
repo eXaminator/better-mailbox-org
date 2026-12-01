@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Better Webmail for mailbox.org",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Unofficial add-on for the mailbox.org webmail: select mails via avatar, hover action bar and an unread badge on the tab icon.",
     "icons": {
         "16": "icons/icon-16.png",

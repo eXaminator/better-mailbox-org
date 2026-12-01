@@ -30,8 +30,9 @@ const ctx = await chromium.launchPersistentContext(profile, {
 
 let unread = 3;
 await ctx.route('https://app.mailbox.org/**', (route) => {
-    const path = new URL(route.request().url()).pathname.replace(/^\/appsuite\//, '');
-    if (path === '' || path === 'index.html') return route.fulfill({ contentType: 'text/html', body: indexHtml(unread) });
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace(/^\/appsuite\//, '');
+    if (path === '' || path === 'index.html') return route.fulfill({ contentType: 'text/html', body: indexHtml(unread, url.searchParams.get('layout') || undefined) });
     if (path === 'themes/default/favicon.ico') return route.fulfill({ contentType: 'image/png', body: favicon });
     if (MODULES[path]) return route.fulfill({ contentType: 'text/javascript', body: MODULES[path] });
     return route.fulfill({ status: 404, body: '' });
@@ -43,14 +44,14 @@ async function step(name, fn) {
     catch (e) { results.push({ name, status: 'failed', message: e.message }); console.log('✗', name, '\n  ', e.message); }
 }
 
-async function openMail() {
+async function openMail(layout) {
     const page = await ctx.newPage();
     const logs = [];
     page.on('console', (m) => logs.push(m.text()));
     page.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
     // Script wartet 1,5 s nach der Mail-Liste, bevor es die Module lädt
     const ready = page.waitForEvent('console', { predicate: (m) => m.text().includes('Mail-Erweiterungen aktiv'), timeout: 15000 });
-    await page.goto('https://app.mailbox.org/appsuite/');
+    await page.goto('https://app.mailbox.org/appsuite/' + (layout ? '?layout=' + layout : ''));
     await ready.catch(() => {});
     return { page, logs };
 }
@@ -199,6 +200,29 @@ const calls = (page) => page.evaluate(() => window.__calls);
         await page.waitForFunction(() => document.title === '(3) mailbox.org Mock', null, { timeout: 5000 });
         await page.evaluate(() => { document.title = 'Entwürfe - mailbox.org'; });
         await page.waitForFunction(() => document.title === '(3) Entwürfe - mailbox.org', null, { timeout: 5000 });
+    });
+    await page.close();
+}
+
+// ---------- 4) Layout „vertical“ (schmale Liste, Mail daneben) ----------
+{
+    const { page } = await openMail('vertical');
+    await step('Layout „vertical“: Klick auf den Avatar wählt die Mail aus, ohne sie zu öffnen', async () => {
+        await row(page, 'default0/INBOX.102').locator('.avatar').click();
+        await page.waitForTimeout(100);
+        assert.ok(await row(page, 'default0/INBOX.102').evaluate((li) => li.classList.contains('selected') && li.classList.contains('bmo-checked')));
+        assert.ok(!(await calls(page)).some((x) => x[0] === 'open'));
+        await page.screenshot({ path: join(out, '5-vertical-avatar.png') });
+    });
+
+    await step('Layout „vertical“: Klickfläche reicht neben den Avatar, nicht über die ganze Zeile', async () => {
+        const box = await row(page, 'default0/INBOX.101').locator('.avatar').boundingBox();
+        await page.mouse.click(box.x + box.width + 8, box.y + box.height / 2);
+        await page.waitForTimeout(100);
+        assert.ok(await row(page, 'default0/INBOX.101').evaluate((li) => li.classList.contains('selected')), '8 px neben dem Avatar sollte auswählen');
+        await page.mouse.click(box.x + 300, box.y + box.height / 2);
+        await page.waitForTimeout(100);
+        assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'), 'Klick weiter rechts sollte die Mail öffnen');
     });
     await page.close();
 }

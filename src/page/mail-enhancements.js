@@ -25,7 +25,11 @@
     const BASE = location.origin + '/appsuite/';
     const LIST = '.io-ox-mail-window ul.list-view.mail-item';
     const ITEM = LIST + ' > li.list-item.selectable';
-    const AVATAR = '.list-item-column.column-1 .avatar';
+    // Avatar eines Listeneintrags. OX zeichnet ihn je nach Layout an unterschiedlicher Stelle:
+    // „horizontal“/„list“ (kompakte Zeilen): .list-item-column.column-1 > .avatar
+    // „vertical“ (schmale Liste, Mail daneben): direkt im Inhalt des Eintrags, ohne Spalten
+    // Darum nur „.avatar“, immer eingeschränkt auf Einträge der Mail-Liste (ITEM).
+    const AVATAR = '.avatar';
 
     const BUTTONS = CONFIG.hoverButtons || [];
     const HOVER = CONFIG.hoverActions && BUTTONS.length > 0;
@@ -42,8 +46,9 @@
     const css = [];
     if (AVATARS) css.push(`
 ${ITEM} ${AVATAR} { cursor: pointer; transition: box-shadow .1s; }
-/* größere, unsichtbare Klickfläche um den Avatar (füllt die Zeilenhöhe; links Platz für den Ungelesen-Punkt) */
-${ITEM} ${AVATAR}::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -10px; right: -10px; z-index: 1; cursor: pointer; }
+/* größere, unsichtbare Klickfläche um den Avatar (füllt die Zeilenhöhe; links Platz für den Ungelesen-Punkt).
+   Erst nachdem syncChecks() den Avatar positioniert hat (data-bmo-pos), sonst läge sie über der ganzen Zeile. */
+${ITEM} ${AVATAR}[data-bmo-pos]::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: -10px; right: -10px; z-index: 1; cursor: pointer; }
 ${ITEM} ${AVATAR}:hover { box-shadow: 0 0 0 2px var(--accent, #5e6da1); }
 ${ITEM}.bmo-checked ${AVATAR} {
     background: #fff !important;
@@ -315,6 +320,12 @@ ${ITEM}:hover > .bmo-actions { display: flex; }
                 const want = sel && (selected.length > 1 || picked.has(li.dataset.cid));
                 if (li.classList.contains('bmo-checked') !== want) li.classList.toggle('bmo-checked', want);
                 const av = li.querySelector(AVATAR);
+                // Die vergrößerte Klickfläche (::before, position: absolute) braucht einen positionierten Avatar,
+                // sonst bezieht sie sich auf die ganze Zeile. In manchen Layouts ist der Avatar „static“.
+                if (av && !av.dataset.bmoPos) {
+                    av.dataset.bmoPos = '1';
+                    if (getComputedStyle(av).position === 'static') av.style.position = 'relative';
+                }
                 if (av && !av.querySelector(':scope > .bmo-check')) {
                     const c = document.createElement('span');
                     c.className = 'bmo-check';

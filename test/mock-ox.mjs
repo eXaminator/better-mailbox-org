@@ -8,8 +8,16 @@ export const MAILS = [
     { cid: 'default0/Archive.3', folder_id: 'default0/Archive', subject: 'Alte Mail', from: 'Bob', flags: 32, user: [] }
 ];
 
-export function indexHtml(unread) {
-    const rows = MAILS.map((m) => `
+// layout: „horizontal“ = kompakte Zeilen mit Spalten (Avatar in .column-1),
+//         „vertical“  = schmale Liste neben der Mail (Avatar direkt im Inhalt, nicht positioniert) – wie OX 8
+export function indexHtml(unread, layout = 'horizontal') {
+    const avatarStyle = 'width:24px;height:24px;border-radius:50%;background:#8a9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px';
+    const rows = layout === 'vertical' ? MAILS.map((m) => `
+        <li class="list-item selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
+            <div class="list-item-checkmark"></div>
+            <div class="list-item-content" style="display:flex;align-items:center;gap:10px"><div class="avatar initials" style="${avatarStyle}">${m.from[0]}</div><b>${m.from}</b> · ${m.subject}</div>
+            <time style="position:absolute;right:12px;top:14px">12:34</time>
+        </li>`).join('') : MAILS.map((m) => `
         <li class="list-item selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
             <div class="list-item-checkmark"></div>
             <div class="list-item-column column-1"><div class="avatar initials" style="position:relative;width:24px;height:24px;border-radius:50%;background:#8a9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">${m.from[0]}</div></div>

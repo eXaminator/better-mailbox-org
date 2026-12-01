@@ -36,7 +36,7 @@ page.on('request', (req) => {
     const url = new URL(req.url());
     if (url.hostname !== 'app.mailbox.org') return req.continue();
     const path = url.pathname.replace(/^\/appsuite\//, '');
-    if (path === '' || path === 'index.html') return req.respond({ contentType: 'text/html', body: indexHtml(3) });
+    if (path === '' || path === 'index.html') return req.respond({ contentType: 'text/html', body: indexHtml(3, url.searchParams.get('layout') || undefined) });
     if (path === 'themes/default/favicon.ico') return req.respond({ contentType: 'image/png', body: favicon });
     if (MODULES[path]) return req.respond({ contentType: 'text/javascript', body: MODULES[path] });
     return req.respond({ status: 404, body: '' });
@@ -83,6 +83,19 @@ await step('Klick auf den Avatar wählt die Mail aus (Häkchen)', async () => {
     await pause(150);
     const ok = await page.$eval(row('default0/INBOX.102'), (li) => li.classList.contains('selected') && li.classList.contains('bmo-checked'));
     await page.screenshot({ path: join(out, '2-avatar.png') });
+    assert.ok(ok);
+    assert.ok(!(await calls()).some((x) => x[0] === 'open'));
+});
+
+await step('Layout „vertical“: Klick auf den Avatar wählt die Mail aus', async () => {
+    logs.length = 0;
+    await page.goto('https://app.mailbox.org/appsuite/?layout=vertical');
+    const until = Date.now() + 15000;
+    while (Date.now() < until && !logs.some((l) => l.includes('Mail-Erweiterungen aktiv'))) await pause(250);
+    await page.click(row('default0/INBOX.102') + ' .avatar');
+    await pause(150);
+    const ok = await page.$eval(row('default0/INBOX.102'), (li) => li.classList.contains('selected') && li.classList.contains('bmo-checked'));
+    await page.screenshot({ path: join(out, '3-vertical-avatar.png') });
     assert.ok(ok);
     assert.ok(!(await calls()).some((x) => x[0] === 'open'));
 });
