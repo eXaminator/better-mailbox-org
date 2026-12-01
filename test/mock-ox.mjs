@@ -12,11 +12,20 @@ export const MAILS = [
 //         „vertical“  = schmale Liste neben der Mail (Avatar direkt im Inhalt, nicht positioniert) – wie OX 8
 export function indexHtml(unread, layout = 'horizontal') {
     const avatarStyle = 'width:24px;height:24px;border-radius:50%;background:#8a9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px';
+    // Aufbau wie OX 8 (io.ox/mail/listview/item/default): Avatar, dann .list-item-row 1 (Absender, Datum),
+    // 2 (Betreff + rechts Büroklammer/Antwortzahl), 3 (Vorschau)
+    const icon = (txt) => `<span style="font-size:11px;color:#666;border:1px solid #ccc;border-radius:8px;padding:0 5px">${txt}</span>`;
     const rows = layout === 'vertical' ? MAILS.map((m) => `
         <li class="list-item selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
             <div class="list-item-checkmark"></div>
-            <div class="list-item-content" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0"><div class="avatar initials" style="${avatarStyle}">${m.from[0]}</div><div><b>${m.from}</b><br>${m.subject}<br><span style="color:#888">Vorschau der Nachricht …</span></div></div>
-            <time style="position:absolute;right:12px;top:14px">12:34</time>
+            <div class="list-item-content" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;flex:1">
+                <div class="avatar initials" style="${avatarStyle}">${m.from[0]}</div>
+                <div style="flex:1">
+                    <div class="list-item-row" style="display:flex;justify-content:space-between"><b>${m.from}</b><time>12:34</time></div>
+                    <div class="list-item-row" style="display:flex;justify-content:space-between"><span>${m.subject}</span><span style="display:flex;gap:4px">${icon('📎')}${icon('3')}</span></div>
+                    <div class="list-item-row" style="color:#888">Vorschau der Nachricht …</div>
+                </div>
+            </div>
         </li>`).join('') : MAILS.map((m) => `
         <li class="list-item small selectable${m.flags & 32 ? '' : ' unread'}" data-cid="${m.cid}" tabindex="-1">
             <div class="list-item-checkmark"></div>

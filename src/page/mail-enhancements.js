@@ -78,7 +78,7 @@ ${ITEM} { position: relative; }
 }
 ${ITEM}:hover > .bmo-actions { display: flex; }
 /* Layout „vertical“ (schmale Liste, mehrzeilige Einträge; OX setzt dort keine Klasse „small“): oben rechts statt mittig */
-${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; }
+${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: border-box; align-items: center; }
 .bmo-actions button {
     all: unset; box-sizing: border-box; width: 28px; height: 28px;
     display: flex; align-items: center; justify-content: center;
@@ -272,6 +272,23 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; }
         const refButtons = [...bar.querySelectorAll('button')].filter((b) => REFS[b.dataset.bmo]);
         let hoverSeq = 0;
 
+        // Layout „vertical“: Zeile 1 (Absender, Datum) und Zeile 2 (Betreff, Büroklammer, Antwortzahl, Flags) haben
+        // rechts Infos. Die Leiste wird so hoch wie beide Zeilen zusammen, damit nichts darunter hervorschaut.
+        // Kompakte Zeilen („small“) behalten die CSS-Ausrichtung (vertikal mittig).
+        function placeBar(li) {
+            bar.style.top = '';
+            bar.style.height = '';
+            if (li.classList.contains('small')) return;
+            const rows = li.querySelectorAll('.list-item-row');
+            if (rows.length < 2) return;
+            const box = li.getBoundingClientRect();
+            const top = Math.max(2, rows[0].getBoundingClientRect().top - box.top - 3);
+            const bottom = Math.min(box.height - 2, rows[1].getBoundingClientRect().bottom - box.top + 3);
+            if (bottom - top < 34) return; // nicht kleiner als eine Button-Reihe
+            bar.style.top = top + 'px';
+            bar.style.height = (bottom - top) + 'px';
+        }
+
         function updateBar(li) {
             const seq = ++hoverSeq;
             const list = resolve(li);
@@ -311,6 +328,7 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; }
                 const li = e.target.closest && e.target.closest(ITEM);
                 if (!li || bar.parentElement === li) return;
                 li.appendChild(bar);
+                placeBar(li);
                 updateBar(li);
             }, true);
         }

@@ -253,10 +253,18 @@ async function barOffsets(page, cid) {
         assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'), 'Klick weiter rechts sollte die Mail öffnen');
     });
 
-    await step('Layout „vertical“: Hover-Leiste sitzt oben rechts', async () => {
+    await step('Layout „vertical“: Hover-Leiste sitzt oben rechts und deckt Datum und Infos der 2. Zeile ab', async () => {
         const o = await barOffsets(page, 'default0/INBOX.102');
         assert.ok(o.rowHeight > 50, 'Eintrag sollte mehrzeilig sein: ' + JSON.stringify(o));
-        assert.ok(o.top >= 4 && o.top <= 10, 'Leiste sollte oben sitzen: ' + JSON.stringify(o));
+        assert.ok(o.top >= 2 && o.top <= 10, 'Leiste sollte oben sitzen: ' + JSON.stringify(o));
+        const cover = await page.evaluate(() => {
+            const li = document.querySelector('li.list-item[data-cid="default0/INBOX.102"]');
+            const rows = li.querySelectorAll('.list-item-row');
+            const bar = document.querySelector('.bmo-actions').getBoundingClientRect();
+            const r1 = rows[0].getBoundingClientRect(), r2 = rows[1].getBoundingClientRect();
+            return { barTop: bar.top, barBottom: bar.bottom, row1Top: r1.top, row2Bottom: r2.bottom };
+        });
+        assert.ok(cover.barTop <= cover.row1Top && cover.barBottom >= cover.row2Bottom, 'Leiste muss Zeile 1 und 2 abdecken: ' + JSON.stringify(cover));
         await page.screenshot({ path: join(out, '6-vertical-hover.png') });
     });
     await page.close();
