@@ -280,11 +280,11 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             bar.style.height = '';
             if (li.classList.contains('small')) return;
             const rows = li.querySelectorAll('.list-item-row');
-            if (rows.length < 2) return;
+            if (rows.length < 2) { console.debug(TAG, 'placeBar: weniger als 2 .list-item-row gefunden', rows.length); return; }
             const box = li.getBoundingClientRect();
             const top = Math.max(2, rows[0].getBoundingClientRect().top - box.top - 3);
             const bottom = Math.min(box.height - 2, rows[1].getBoundingClientRect().bottom - box.top + 3);
-            if (bottom - top < 34) return; // nicht kleiner als eine Button-Reihe
+            if (bottom - top < 34) { console.debug(TAG, 'placeBar: Zeilen zu niedrig', { top, bottom }); return; } // nicht kleiner als eine Button-Reihe
             bar.style.top = top + 'px';
             bar.style.height = (bottom - top) + 'px';
         }
@@ -416,6 +416,6 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             }, true);
         });
 
-        console.info(TAG, 'Mail-Erweiterungen aktiv (OX 8)', { avatarSelect: AVATARS, hoverButtons: HOVER ? BUTTONS : [] });
+        console.info(TAG, 'Mail-Erweiterungen aktiv (OX 8), Build ' + CONFIG.build, { avatarSelect: AVATARS, hoverButtons: HOVER ? BUTTONS : [] });
     }
 })();

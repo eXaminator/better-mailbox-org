@@ -3,10 +3,23 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, st
 import { join, relative, sep } from 'node:path';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const base = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
+
+// Build-Stempel (Version, Zeit, Commit, „+lokal“ bei uncommitteten Änderungen), erscheint in der Konsole der Webmail.
+// So lässt sich nach „Neu laden“ erkennen, welcher Build wirklich läuft.
+function buildStamp() {
+    let rev = '';
+    try {
+        rev = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim();
+        if (execFileSync('git', ['status', '--porcelain'], { cwd: root }).toString().trim()) rev += '+lokal';
+    } catch { rev = 'ohne-git'; }
+    return `${base.version} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${rev}`;
+}
+const stamp = buildStamp();
 
 const TARGETS = {
     // Chrome kennt browser_specific_settings nicht (nur Warnung, aber sauberer ohne)
@@ -57,9 +70,11 @@ for (const [target, adapt] of Object.entries(TARGETS)) {
     const out = join(dist, target);
     mkdirSync(out, { recursive: true });
     cpSync(join(root, 'src'), join(out, 'src'), { recursive: true });
+    const mainJs = join(out, 'src/content/main.js');
+    writeFileSync(mainJs, readFileSync(mainJs, 'utf8').replace('__BMO_BUILD__', stamp));
     cpSync(join(root, 'icons'), join(out, 'icons'), { recursive: true });
     writeFileSync(join(out, 'manifest.json'), JSON.stringify(adapt(structuredClone(base)), null, 4) + '\n');
     const pkg = join(dist, `better-mailbox-org-${target}-${base.version}.zip`);
     zip(out, pkg);
-    console.log(`${target}: ${relative(root, out)}  →  ${relative(root, pkg)}`);
+    console.log(`${target}: ${relative(root, out)}  →  ${relative(root, pkg)}  (Build ${stamp})`);
 }

@@ -7,6 +7,9 @@
     if (globalThis.__bmoStarted) return;
     globalThis.__bmoStarted = true;
 
+    const BUILD = '__BMO_BUILD__'; // ersetzt scripts/build.mjs
+    console.info('[better-mailbox] Build', BUILD);
+
     let cfg = await BMO_loadSettings();
 
     // --- Favicon-Badge und Zahl im Tab-Titel (DOM-basiert, Änderungen der Einstellungen greifen sofort) ---
@@ -20,7 +23,8 @@
         const pageCfg = {
             ...cfg,
             icons: BMO_ICONS,
-            labels: Object.fromEntries(BMO_HOVER_BUTTONS.map((b) => [b.id, b.label]))
+            labels: Object.fromEntries(BMO_HOVER_BUTTONS.map((b) => [b.id, b.label])),
+            build: BUILD
         };
         const s = document.createElement('script');
         s.src = chrome.runtime.getURL('src/page/mail-enhancements.js');
