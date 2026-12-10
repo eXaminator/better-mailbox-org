@@ -48,7 +48,7 @@ export function indexHtml(unread, layout = 'horizontal') {
 </style></head><body>
 <ul class="folder-tree"><li data-id="default0/INBOX">Posteingang <div class="folder-counter">${unread || ''}</div></li></ul>
 <span class="cd-badge" data-id="$ct_fav" hidden>Favoriten</span>
-<div class="io-ox-mail-window"><div class="list-view-control">
+<div class="io-ox-mail-window"><div class="classic-toolbar-container"><ul class="classic-toolbar" role="toolbar" style="display:flex;align-items:center;gap:4px;margin:0;padding:4px 12px;list-style:none;min-height:32px"><li role="presentation"><button type="button" class="btn btn-toolbar" data-action="io.ox/mail/actions/delete">🗑</button></li></ul></div><div class="list-view-control">
   <ul class="toolbar generic-toolbar top" role="toolbar" style="display:flex;align-items:center;gap:8px;margin:0;padding:4px 12px;list-style:none;border-bottom:1px solid #ddd"><li><b>Posteingang</b></li></ul>
   <ul class="list-view mail-item">${rows}</ul>
 </div></div>

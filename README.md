@@ -3,6 +3,7 @@
 Inoffizielle Browser-Erweiterung für Chrome und Firefox (Manifest V3), die der mailbox.org-Webmail (OX App Suite 8) ein paar Funktionen hinzufügt. Kein offizielles Produkt von mailbox.org.
 
 - **Avatar-Auswahl:** Ein Klick auf den Avatar wählt die Mail aus (Häkchen statt Bild), ohne sie zu öffnen. Shift-Klick wählt einen Bereich.
+- **Öffnen ohne Auswählen (abschaltbar):** Ein Klick auf eine Mail öffnet sie nur. Ausgewählt wird per Strg/Cmd-, Shift- oder Avatar-Klick, immer mit Häkchen, und die gerade gelesene Mail landet dabei nicht mit in der Auswahl. Links über der Mail-Liste hebt ein Button die Auswahl wieder auf.
 - **Hover-Aktionen:** Beim Überfahren einer Zeile erscheint eine Leiste mit frei wählbaren Buttons: Archivieren, Löschen, Gelesen/Ungelesen, Stern (Kategorie oder Farbmarkierung), Spam/Kein Spam, Verschieben, Antworten, Allen antworten, Weiterleiten. Buttons, die OX für eine Mail nicht anbietet (z. B. Archivieren im Archiv), blendet die Leiste aus.
 - **Favicon-Badge:** Die Zahl ungelesener Mails im Posteingang erscheint als Badge auf dem Tab-Symbol.
 - **Zahl im Tab-Titel (optional):** Die Zahl ungelesener Mails steht in Klammern vor dem Tab-Titel, z. B. „(3) Posteingang“.
