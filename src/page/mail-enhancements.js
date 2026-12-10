@@ -10,6 +10,7 @@
  * Für OX App Suite 8 (app.mailbox.org, Stand 2026-11). Genutzte Module:
  *   io.ox/mail/api.js, io.ox/mail/util.js, io.ox/core/extensions.js,
  *   io.ox/backbone/views/actions/util.js, io.ox/core/desktop.js, io.ox/mail/actions/categories.js
+ * Dazu die Auswahl-Logik der Mail-Liste (app.listView.selection, io.ox/core/tk/list-selection), siehe „Öffnen ≠ Auswählen“.
  */
 (function () {
     'use strict';
@@ -34,7 +35,9 @@
     const BUTTONS = CONFIG.hoverButtons || [];
     const HOVER = CONFIG.hoverActions && BUTTONS.length > 0;
     const AVATARS = CONFIG.avatarSelect;
-    if (!HOVER && !AVATARS) return;
+    const SEPARATE = CONFIG.openWithoutSelect; // Klick öffnet nur, Auswahl nur per Strg/Cmd/Shift/Avatar
+    const CHECKS = AVATARS || SEPARATE;       // Häkchen auf dem Avatar für ausgewählte Mails
+    if (!HOVER && !CHECKS) return;
 
     // Bootstrap-Icons (wie im OX-8-UI); kommen aus src/shared/icons.js über CONFIG
     const ICONS = {};
@@ -56,6 +59,8 @@ ${ITEM} ${AVATAR}[data-bmo-pos]::after {
     box-shadow: inset 0 0 0 2px var(--accent, #5e6da1); opacity: 0; transition: opacity .1s;
 }
 ${ITEM} ${AVATAR}[data-bmo-pos]:hover::after { opacity: 1; }
+`);
+    if (CHECKS) css.push(`
 ${ITEM}.bmo-checked ${AVATAR} {
     background: #fff !important;
     color: rgb(91, 104, 154) !important;
@@ -66,6 +71,20 @@ ${ITEM}.bmo-checked ${AVATAR} > :not(.bmo-check) { display: none !important; }
 ${AVATAR} > .bmo-check { display: none; }
 ${ITEM}.bmo-checked ${AVATAR} > .bmo-check { display: flex; width: 16px; height: 16px; }
 ${AVATAR} > .bmo-check svg { width: 16px; height: 16px; }
+`);
+    if (SEPARATE) css.push(`
+/* Button „Auswahl aufheben“ ganz links in der Toolbar über der Mail-Liste */
+.bmo-clear-wrap { list-style: none; display: flex; align-items: center; flex: none; margin: 0 4px 0 0; padding: 0; }
+.bmo-clear-sel {
+    all: unset; box-sizing: border-box; height: 28px; min-width: 28px; padding: 0 6px; gap: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 4px; cursor: pointer; color: var(--text, #212529); font-size: 12px; font-weight: 600;
+}
+.bmo-clear-sel:hover:not(:disabled) { background: rgba(128,128,128,.2); }
+.bmo-clear-sel:focus-visible { outline: 2px solid var(--accent, #5e6da1); outline-offset: 1px; }
+.bmo-clear-sel:disabled { cursor: default; opacity: .45; }
+.bmo-clear-sel svg { width: 16px; height: 16px; flex: none; }
+.bmo-clear-sel .bmo-count:empty { display: none; }
 `);
     if (HOVER) css.push(`
 ${ITEM} { position: relative; }
@@ -333,17 +352,113 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             }, true);
         }
 
+        // ---------- Öffnen ≠ Auswählen ----------
+        // OX kennt selbst den Unterschied zwischen „nur geöffnet“ und „ausgewählt“: Eine Zeile mit „selected no-checkbox“
+        // ist nur geöffnet. Strg/Cmd- oder Checkbox-Klick (pickMultiple) nimmt solche Zeilen aus der Auswahl, statt sie
+        // mitzunehmen; Shift (pickRange) und „Alle auswählen“ machen sie zu echten Auswahlen. Nur OX' eigener Modus
+        // „alternative“ setzt die Klasse aber auch – im Standardmodus nicht. Darum ergänzen wir pickSingle() (einfacher Klick,
+        // Pfeiltasten, nächste Mail nach dem Löschen) und set() (Wiederherstellen der Auswahl) um genau diese Markierung.
+        let lastOpened = null; // zuletzt nur geöffnete Mail (für „Auswahl aufheben“)
+        const nodeOf = (x) => x && (x.jquery ? x[0] : x);
+        const selectedItems = () => [...document.querySelectorAll(ITEM + '.selected')];
+        const checkedItems = () => selectedItems().filter((li) => !li.classList.contains('no-checkbox'));
+        function markOpened(li) {
+            if (!li || !li.classList) return;
+            li.classList.add('no-checkbox');
+            lastOpened = li.dataset.cid;
+        }
+        function selection() {
+            const app = mailApp();
+            return app && app.listView && app.listView.selection;
+        }
+        let separate = false; // true, sobald die OX-Auswahl ergänzt ist
+        function patchSelection() {
+            if (!SEPARATE) return null;
+            const sel = selection();
+            if (!sel || typeof sel.pickSingle !== 'function' || typeof sel.set !== 'function') return null;
+            if (sel.__bmoPatched) return sel;
+            sel.__bmoPatched = true;
+            const pickSingle = sel.pickSingle;
+            const set = sel.set;
+            sel.pickSingle = function (item) {
+                const r = pickSingle.apply(this, arguments);
+                markOpened(nodeOf(item));
+                return r;
+            };
+            sel.set = function () {
+                const before = new Set(checkedItems().map((li) => li.dataset.cid));
+                const r = set.apply(this, arguments);
+                const now = selectedItems();
+                // eine einzelne Mail, die vorher nicht angehakt war = geöffnet (z. B. nach dem Neuladen der Liste)
+                if (now.length === 1 && !before.has(now[0].dataset.cid)) markOpened(now[0]);
+                return r;
+            };
+            // Stand beim Start: eine einzelne ausgewählte Mail ist die geöffnete
+            const now = selectedItems();
+            if (now.length === 1) markOpened(now[0]);
+            if (!separate) console.info(TAG, 'Öffnen ohne Auswählen aktiv');
+            separate = true;
+            return sel;
+        }
+
+        // „Auswahl aufheben“: alle Häkchen weg; die zuletzt nur geöffnete Mail wird wieder geöffnet, falls noch da
+        function clearSelection() {
+            const sel = patchSelection();
+            if (!checkedItems().length) return;
+            const open = lastOpened && document.querySelector(ITEM + '[data-cid="' + CSS.escape(lastOpened) + '"]');
+            if (sel) {
+                if (open) { sel.set([lastOpened]); markOpened(open); } else sel.clear();
+            } else {
+                // ohne Zugriff auf OX' Auswahl: Häkchen einzeln über die (versteckte) Checkbox der Zeile entfernen
+                for (const li of checkedItems()) {
+                    const mark = li.querySelector('.list-item-checkmark');
+                    if (mark) mark.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, view: window }));
+                }
+            }
+            schedule();
+        }
+
+        const clearWrap = document.createElement('li');
+        clearWrap.className = 'bmo-clear-wrap';
+        clearWrap.setAttribute('role', 'presentation');
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'bmo-clear-sel';
+        clearBtn.innerHTML = ICONS.square + '<span class="bmo-count"></span>';
+        clearWrap.appendChild(clearBtn);
+        clearBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); clearSelection(); });
+        clearBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+        let clearState = '';
+        function syncClearButton(count) {
+            const toolbar = document.querySelector('.io-ox-mail-window .list-view-control > .toolbar.top');
+            if (!toolbar) return;
+            if (toolbar.firstElementChild !== clearWrap) toolbar.prepend(clearWrap);
+            const state = String(count);
+            if (state === clearState) return;
+            clearState = state;
+            clearBtn.disabled = count === 0;
+            clearBtn.title = count ? 'Auswahl aufheben (' + count + (count === 1 ? ' Mail)' : ' Mails)') : 'Keine Mail ausgewählt';
+            clearBtn.setAttribute('aria-label', clearBtn.title);
+            clearBtn.firstChild.outerHTML = count ? ICONS.dashSquare : ICONS.square;
+            clearBtn.querySelector('.bmo-count').textContent = count ? String(count) : '';
+        }
+
         // ---------- Häkchen statt Avatar ----------
         const picked = new Set(); // per Avatar ausgewählte cids
         let raf = 0;
         function syncChecks() {
             raf = 0;
+            if (SEPARATE) patchSelection();
             const items = document.querySelectorAll(ITEM);
             const selected = [...items].filter((li) => li.classList.contains('selected'));
+            let checked = 0;
             items.forEach((li) => {
                 const sel = li.classList.contains('selected');
                 if (!sel) picked.delete(li.dataset.cid);
-                const want = sel && (selected.length > 1 || picked.has(li.dataset.cid));
+                // Mit „Öffnen ≠ Auswählen“ hat jede echte Auswahl ein Häkchen, nur die geöffnete Mail (no-checkbox) nicht
+                const want = separate ? sel && !li.classList.contains('no-checkbox')
+                    : sel && (selected.length > 1 || picked.has(li.dataset.cid));
+                if (want) checked++;
                 if (li.classList.contains('bmo-checked') !== want) li.classList.toggle('bmo-checked', want);
                 const av = li.querySelector(AVATAR);
                 // Die vergrößerte Klickfläche (::before, position: absolute) braucht einen positionierten Avatar,
@@ -359,15 +474,18 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
                     av.appendChild(c);
                 }
             });
+            if (SEPARATE) syncClearButton(checked);
         }
-        const schedule = () => { if (!raf) raf = requestAnimationFrame(syncChecks); };
-        if (AVATARS) {
+        function schedule() { if (!raf) raf = requestAnimationFrame(syncChecks); }
+        if (CHECKS) {
+            const own = (n) => n === bar || n === clearWrap || (n.classList && n.classList.contains('bmo-check'));
             new MutationObserver((muts) => {
-                // eigene Änderungen (bmo-checked, bmo-check, Hover-Leiste) ignorieren
-                if (muts.every((m) => m.target === bar || bar.contains(m.target) ||
-                    (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n === bar || (n.classList && n.classList.contains('bmo-check')))))) return;
+                // eigene Änderungen (bmo-checked, bmo-check, Hover-Leiste, Button „Auswahl aufheben“) ignorieren
+                if (muts.every((m) => bar.contains(m.target) || clearWrap.contains(m.target) ||
+                    (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(own)))) return;
                 schedule();
             }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+            patchSelection();
             schedule();
         }
 
@@ -395,6 +513,9 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
                 }
 
                 // 2) Avatar = Auswahl umschalten
+                // OX' Auswahl vor OX' eigenen Handlern ergänzen (falls die Liste neu aufgebaut wurde)
+                if (SEPARATE && type === 'pointerdown') patchSelection();
+
                 if (!AVATARS) return;
                 const av = t.closest(AVATAR);
                 const li = av && av.closest(ITEM);
@@ -416,6 +537,6 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             }, true);
         });
 
-        console.info(TAG, 'Mail-Erweiterungen aktiv (OX 8), Build ' + CONFIG.build, { avatarSelect: AVATARS, hoverButtons: HOVER ? BUTTONS : [] });
+        console.info(TAG, 'Mail-Erweiterungen aktiv (OX 8), Build ' + CONFIG.build, { avatarSelect: AVATARS, openWithoutSelect: SEPARATE && separate, hoverButtons: HOVER ? BUTTONS : [] });
     }
 })();

@@ -20,6 +20,10 @@ globalThis.BMO_DEFAULTS = Object.freeze({
     // Mail-Liste: Klick auf den Avatar wählt die Mail aus (Häkchen statt Bild)
     avatarSelect: true,
 
+    // Mail-Liste: Klick öffnet eine Mail nur (ohne sie auszuwählen). Auswahl per Strg/Cmd/Shift oder Avatar,
+    // immer mit Häkchen; links in der Listen-Toolbar ein Button „Auswahl aufheben“
+    openWithoutSelect: true,
+
     // Mail-Liste: Hover-Leiste; hoverButtons = sichtbare Buttons in dieser Reihenfolge
     hoverActions: true,
     hoverButtons: ['archive', 'delete', 'seen', 'favorite'],
