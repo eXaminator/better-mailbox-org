@@ -149,7 +149,7 @@ async function barOffsets(page, cid) {
     }));
     const clearBtn = () => page.evaluate(() => {
         const b = document.querySelector('.bmo-clear-sel');
-        const tb = document.querySelector('.list-view-control > .toolbar.top');
+        const tb = document.querySelector('.classic-toolbar-container > ul.classic-toolbar');
         return b && { first: tb.firstElementChild.contains(b), disabled: b.disabled, count: b.querySelector('.bmo-count').textContent, title: b.title };
     });
 
@@ -164,7 +164,7 @@ async function barOffsets(page, cid) {
         assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'));
     });
 
-    await step('Button „Auswahl aufheben“ steht ganz links in der Kopfzeile über der Liste, ohne Auswahl deaktiviert', async () => {
+    await step('Button „Auswahl aufheben“ steht ganz links in der Aktionsleiste (vor „Löschen“), ohne Auswahl deaktiviert', async () => {
         const b = await clearBtn();
         assert.ok(b && b.first, JSON.stringify(b));
         assert.equal(b.disabled, true, JSON.stringify(b));
