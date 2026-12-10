@@ -72,12 +72,14 @@ export function indexHtml(unread, layout = 'horizontal') {
       li.classList.contains('selected') ? this.uncheck(li) : this.check(li);
     },
     pickRange(li) {
-      const all = items(), a = all.indexOf(this.precursor || li), b = all.indexOf(li);
+      // Startpunkt wie in OX: die Zeile mit der Klasse „precursor“
+      const all = items(), a = all.indexOf(document.querySelector('ul.list-view li.precursor') || li), b = all.indexOf(li);
       all.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((x) => { x.classList.remove('no-checkbox'); this.check(x); });
     },
     pick(li, e) {
       if (e.shiftKey) return this.pickRange(li);
-      this.precursor = li;
+      items().forEach((x) => x.classList.remove('precursor'));
+      li.classList.add('precursor');
       this.isMultiple(e) ? this.pickMultiple(li) : this.pickSingle(li);
     },
     set(cids) { this.resetCheckmark(); items().filter((li) => cids.includes(li.dataset.cid)).forEach((li) => this.check(li)); window.__calls.push(['set', cids]); },

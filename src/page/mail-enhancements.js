@@ -402,7 +402,14 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             if (!checkedItems().length) return;
             const open = lastOpened && document.querySelector(ITEM + '[data-cid="' + CSS.escape(lastOpened) + '"]');
             if (sel) {
-                if (open) { sel.set([lastOpened]); markOpened(open); } else sel.clear();
+                if (open) {
+                    sel.set([lastOpened]);
+                    markOpened(open);
+                    // Startpunkt für Shift-Bereiche (OX: Klasse „precursor“) auf die geöffnete Mail setzen; set() lässt ihn
+                    // sonst auf der zuletzt per Strg angeklickten Mail stehen
+                    document.querySelectorAll(ITEM + '.precursor').forEach((li) => li.classList.remove('precursor'));
+                    open.classList.add('precursor');
+                } else sel.clear();
             } else {
                 // ohne Zugriff auf OX' Auswahl: Häkchen einzeln über die (versteckte) Checkbox der Zeile entfernen
                 for (const li of checkedItems()) {
