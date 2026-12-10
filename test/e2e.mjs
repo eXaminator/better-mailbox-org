@@ -164,7 +164,7 @@ async function barOffsets(page, cid) {
         assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'));
     });
 
-    await step('Button „Auswahl aufheben“ steht ganz links in der Listen-Toolbar, ohne Auswahl deaktiviert', async () => {
+    await step('Button „Auswahl aufheben“ steht ganz links in der Kopfzeile über der Liste, ohne Auswahl deaktiviert', async () => {
         const b = await clearBtn();
         assert.ok(b && b.first, JSON.stringify(b));
         assert.equal(b.disabled, true, JSON.stringify(b));

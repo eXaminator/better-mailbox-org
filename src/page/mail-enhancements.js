@@ -73,17 +73,12 @@ ${ITEM}.bmo-checked ${AVATAR} > .bmo-check { display: flex; width: 16px; height:
 ${AVATAR} > .bmo-check svg { width: 16px; height: 16px; }
 `);
     if (SEPARATE) css.push(`
-/* Button „Auswahl aufheben“ ganz links in der Toolbar über der Mail-Liste */
-.bmo-clear-wrap { list-style: none; display: flex; align-items: center; flex: none; margin: 0 4px 0 0; padding: 0; }
-.bmo-clear-sel {
-    all: unset; box-sizing: border-box; height: 28px; min-width: 28px; padding: 0 6px; gap: 4px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 4px; cursor: pointer; color: var(--text, #212529); font-size: 12px; font-weight: 600;
-}
-.bmo-clear-sel:hover:not(:disabled) { background: rgba(128,128,128,.2); }
-.bmo-clear-sel:focus-visible { outline: 2px solid var(--accent, #5e6da1); outline-offset: 1px; }
+/* Button „Auswahl aufheben“ ganz links über der Mail-Liste (sieht aus wie OX' Toolbar-Buttons: Klassen btn btn-toolbar) */
+.bmo-clear-wrap { list-style: none; display: flex; align-items: center; flex: none; }
+.bmo-clear-sel { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .bmo-clear-sel:disabled { cursor: default; opacity: .45; }
-.bmo-clear-sel svg { width: 16px; height: 16px; flex: none; }
+.bmo-clear-sel svg { width: 18px; height: 18px; flex: none; }
+.bmo-clear-sel .bmo-count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bmo-clear-sel .bmo-count:empty { display: none; }
 `);
     if (HOVER) css.push(`
@@ -423,14 +418,23 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
         clearWrap.setAttribute('role', 'presentation');
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
-        clearBtn.className = 'bmo-clear-sel';
+        clearBtn.className = 'btn btn-toolbar bmo-clear-sel';
         clearBtn.innerHTML = ICONS.square + '<span class="bmo-count"></span>';
         clearWrap.appendChild(clearBtn);
         clearBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); clearSelection(); });
         clearBtn.addEventListener('mousedown', (e) => e.stopPropagation());
         let clearState = '';
+        // Ziel: Kopfzeile direkt über den Mails („Posteingang / 25 Nachrichten“, ul.toolbar.top der Listen-Steuerung), ganz links.
+        // Sie sitzt in jedem Layout über der Liste (OX' Aktionsleiste steht im Layout „vertical“ über dem Lesebereich) und
+        // verschwindet mit der Liste, z. B. in der Vollansicht einer Mail. OX hält teils versteckte Instanzen (Breite 0): die
+        // sichtbare gewinnt. Nur falls es gar keine Kopfzeile gibt: OX' Aktionsleiste.
+        function clearTarget() {
+            const heads = [...document.querySelectorAll('.io-ox-mail-window .list-view-control > ul.toolbar.top')];
+            if (heads.length) return heads.find((u) => u.offsetWidth > 0) || null;
+            return document.querySelector('.io-ox-mail-window .classic-toolbar-container > ul.classic-toolbar');
+        }
         function syncClearButton(count) {
-            const toolbar = document.querySelector('.io-ox-mail-window .list-view-control > .toolbar.top');
+            const toolbar = clearTarget();
             if (!toolbar) return;
             if (toolbar.firstElementChild !== clearWrap) toolbar.prepend(clearWrap);
             const state = String(count);
