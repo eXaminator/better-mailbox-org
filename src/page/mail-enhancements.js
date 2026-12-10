@@ -419,7 +419,8 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'btn btn-toolbar bmo-clear-sel';
-        clearBtn.innerHTML = ICONS.square + '<span class="bmo-count"></span>';
+        clearBtn.innerHTML = ICONS.square + ICONS.dashSquare + '<span class="bmo-count"></span>';
+        const [iconNone, iconSome] = clearBtn.querySelectorAll('svg');
         clearWrap.appendChild(clearBtn);
         clearBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); clearSelection(); });
         clearBtn.addEventListener('mousedown', (e) => e.stopPropagation());
@@ -443,7 +444,8 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
             clearBtn.disabled = count === 0;
             clearBtn.title = count ? 'Auswahl aufheben (' + count + (count === 1 ? ' Mail)' : ' Mails)') : 'Keine Mail ausgewählt';
             clearBtn.setAttribute('aria-label', clearBtn.title);
-            clearBtn.firstChild.outerHTML = count ? ICONS.dashSquare : ICONS.square;
+            iconNone.style.display = count ? 'none' : '';
+            iconSome.style.display = count ? '' : 'none';
             clearBtn.querySelector('.bmo-count').textContent = count ? String(count) : '';
         }
 
