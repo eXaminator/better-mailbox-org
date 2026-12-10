@@ -19,7 +19,7 @@
     // --- Mail-Erweiterungen (Seitenkontext; Änderungen greifen nach dem Neuladen der Seite) ---
     // Die Datei läuft als <script src> im Kontext der Seite und kann so per import() dieselben
     // OX-Modul-Instanzen nutzen wie die App (siehe Kommentar in mail-enhancements.js).
-    if (cfg.avatarSelect || (cfg.hoverActions && cfg.hoverButtons.length)) {
+    if (cfg.avatarSelect || cfg.openWithoutSelect || (cfg.hoverActions && cfg.hoverButtons.length)) {
         const pageCfg = {
             ...cfg,
             icons: BMO_ICONS,

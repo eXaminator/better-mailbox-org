@@ -87,6 +87,24 @@ await step('Klick auf den Avatar wählt die Mail aus (Häkchen)', async () => {
     assert.ok(!(await calls()).some((x) => x[0] === 'open'));
 });
 
+await step('Klick öffnet nur; Strg-Klick wählt nur die angeklickte Mail aus; Button hebt die Auswahl auf', async () => {
+    await page.click(row('default0/Spam.7') + ' .list-item-content');
+    await pause(100);
+    const cls = (cid) => page.$eval(row(cid), (li) => [li.classList.contains('selected'), li.classList.contains('no-checkbox'), li.classList.contains('bmo-checked')].join());
+    assert.equal(await cls('default0/Spam.7'), 'true,true,false');
+    await page.keyboard.down('Control');
+    await page.click(row('default0/Archive.3') + ' .list-item-content');
+    await page.keyboard.up('Control');
+    await pause(150);
+    assert.equal(await cls('default0/Spam.7'), 'false,false,false');
+    assert.equal(await cls('default0/Archive.3'), 'true,false,true');
+    await page.screenshot({ path: join(out, '2b-ctrl-select.png') });
+    await page.click('.bmo-clear-sel');
+    await pause(150);
+    assert.equal(await cls('default0/Archive.3'), 'false,false,false');
+    assert.equal(await cls('default0/Spam.7'), 'true,true,false');
+});
+
 await step('Layout „vertical“: Klick auf den Avatar wählt die Mail aus', async () => {
     logs.length = 0;
     await page.goto('https://app.mailbox.org/appsuite/?layout=vertical');

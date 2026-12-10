@@ -141,6 +141,89 @@ async function barOffsets(page, cid) {
     await page.close();
 }
 
+// ---------- 1b) Öffnen ohne Auswählen (Standard: an) ----------
+{
+    const { page, logs } = await openMail();
+    const state = (cid) => row(page, cid).evaluate((li) => ({
+        selected: li.classList.contains('selected'), open: li.classList.contains('no-checkbox'), checked: li.classList.contains('bmo-checked')
+    }));
+    const clearBtn = () => page.evaluate(() => {
+        const b = document.querySelector('.bmo-clear-sel');
+        const tb = document.querySelector('.list-view-control > .toolbar.top');
+        return b && { first: tb.firstElementChild.contains(b), disabled: b.disabled, count: b.querySelector('.bmo-count').textContent, title: b.title };
+    });
+
+    await step('Öffnen ohne Auswählen: OX-Auswahl wird ergänzt', async () => {
+        assert.ok(logs.some((l) => l.includes('Öffnen ohne Auswählen aktiv')), logs.join('\n'));
+    });
+
+    await step('Klick auf eine Mail öffnet sie, ohne Häkchen', async () => {
+        await row(page, 'default0/INBOX.101').locator('.list-item-content').click();
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/INBOX.101'), { selected: true, open: true, checked: false });
+        assert.ok((await calls(page)).some((x) => x[0] === 'open' && x[1] === 'default0/INBOX.101'));
+    });
+
+    await step('Button „Auswahl aufheben“ steht ganz links in der Listen-Toolbar, ohne Auswahl deaktiviert', async () => {
+        const b = await clearBtn();
+        assert.ok(b && b.first, JSON.stringify(b));
+        assert.equal(b.disabled, true, JSON.stringify(b));
+    });
+
+    await step('Strg-Klick wählt nur die angeklickte Mail aus (mit Häkchen), die geöffnete nicht', async () => {
+        await row(page, 'default0/INBOX.102').locator('.list-item-content').click({ modifiers: ['Control'] });
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/INBOX.101'), { selected: false, open: false, checked: false });
+        assert.deepEqual(await state('default0/INBOX.102'), { selected: true, open: false, checked: true });
+        const b = await clearBtn();
+        assert.equal(b.disabled, false);
+        assert.equal(b.count, '1');
+        await page.screenshot({ path: join(out, '7-ctrl-select.png') });
+    });
+
+    await step('„Auswahl aufheben“ entfernt die Häkchen und öffnet wieder die zuletzt gelesene Mail', async () => {
+        await page.click('.bmo-clear-sel');
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/INBOX.102'), { selected: false, open: false, checked: false });
+        assert.deepEqual(await state('default0/INBOX.101'), { selected: true, open: true, checked: false });
+        assert.equal((await clearBtn()).disabled, true);
+    });
+
+    await step('Shift-Klick wählt einen Bereich, alle mit Häkchen', async () => {
+        await row(page, 'default0/Archive.3').locator('.list-item-content').click({ modifiers: ['Shift'] });
+        await page.waitForTimeout(100);
+        for (const cid of ['default0/INBOX.101', 'default0/INBOX.102', 'default0/Spam.7', 'default0/Archive.3']) {
+            assert.deepEqual(await state(cid), { selected: true, open: false, checked: true }, cid);
+        }
+        assert.equal((await clearBtn()).count, '4');
+        await page.screenshot({ path: join(out, '8-shift-range.png') });
+    });
+
+    await step('Klick auf eine Mail hebt die Auswahl auf und öffnet nur diese', async () => {
+        await row(page, 'default0/Spam.7').locator('.list-item-content').click();
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/Spam.7'), { selected: true, open: true, checked: false });
+        assert.equal(await page.locator('li.list-item.selected').count(), 1);
+    });
+
+    await step('Avatar-Klick wählt aus, die nur geöffnete Mail fällt aus der Auswahl', async () => {
+        await row(page, 'default0/INBOX.101').locator('.avatar').click();
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/Spam.7'), { selected: false, open: false, checked: false });
+        assert.deepEqual(await state('default0/INBOX.101'), { selected: true, open: false, checked: true });
+    });
+
+    await step('Avatar-Klick auf die geöffnete Mail hakt sie an', async () => {
+        await row(page, 'default0/INBOX.102').locator('.list-item-content').click();
+        await page.waitForTimeout(100);
+        await row(page, 'default0/INBOX.102').locator('.avatar').click();
+        await page.waitForTimeout(100);
+        assert.deepEqual(await state('default0/INBOX.102'), { selected: true, open: false, checked: true });
+        assert.equal(await page.locator('li.list-item.selected').count(), 1);
+    });
+    await page.close();
+}
+
 // ---------- 2) Einstellungsseite ----------
 {
     const page = await ctx.newPage();
@@ -177,6 +260,14 @@ async function barOffsets(page, cid) {
         assert.deepEqual(stored.hoverButtons, ['archive', 'seen', 'reply', 'spam', 'favorite']);
     });
 
+    await step('Öffnen ohne Auswählen lässt sich ausschalten', async () => {
+        assert.equal(await page.locator('input[name="openWithoutSelect"]').isChecked(), true, 'Standard sollte an sein');
+        await page.click('input[name="openWithoutSelect"]');
+        await page.waitForTimeout(200);
+        const stored = await page.evaluate(() => chrome.storage.sync.get('openWithoutSelect'));
+        assert.equal(stored.openWithoutSelect, false);
+    });
+
     await step('Zahl im Tab-Titel lässt sich einschalten', async () => {
         assert.equal(await page.locator('input[name="titleCount"]').isChecked(), false, 'Standard sollte aus sein');
         await page.click('input[name="titleCount"]');
@@ -195,6 +286,16 @@ async function barOffsets(page, cid) {
         await page.waitForTimeout(150);
         assert.deepEqual(await barButtons(page), ['archive', 'seen', 'reply', 'spam', 'favorite']);
         await page.screenshot({ path: join(out, '4-hover-custom.png') });
+    });
+
+    await step('Ohne „Öffnen ohne Auswählen“: OX-Standard (Strg-Klick nimmt die geöffnete Mail mit), kein Button', async () => {
+        await page.mouse.move(0, 0);
+        await row(page, 'default0/INBOX.101').locator('.list-item-content').click();
+        await row(page, 'default0/INBOX.102').locator('.list-item-content').click({ modifiers: ['Control'] });
+        await page.waitForTimeout(100);
+        assert.equal(await page.locator('li.list-item.selected').count(), 2);
+        assert.equal(await page.locator('li.list-item.no-checkbox').count(), 0);
+        assert.equal(await page.locator('.bmo-clear-sel').count(), 0);
     });
 
     await step('Im Spam-Ordner wird aus „Spam“ „Kein Spam“', async () => {
