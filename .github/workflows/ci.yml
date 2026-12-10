@@ -1,14 +1,21 @@
 name: Build
 
+# Prüfen, Bauen und die E2E-Tests (Chromium + Firefox) laufen bei jedem Push auf jeden Branch,
+# also schon vor dem Pull Request. Das Ergebnis hängt am Commit und erscheint so auch im PR;
+# ein eigener pull_request-Trigger würde dieselben Tests doppelt laufen lassen.
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Neuer Push auf denselben Branch bricht den alten Lauf ab (Tags und main laufen immer zu Ende)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref_name != 'main' }}
 
 jobs:
   build:

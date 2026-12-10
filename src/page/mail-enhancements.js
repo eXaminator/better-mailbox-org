@@ -73,7 +73,7 @@ ${ITEM}.bmo-checked ${AVATAR} > .bmo-check { display: flex; width: 16px; height:
 ${AVATAR} > .bmo-check svg { width: 16px; height: 16px; }
 `);
     if (SEPARATE) css.push(`
-/* Button „Auswahl aufheben“ ganz links über der Mail-Liste (sieht aus wie OX' Toolbar-Buttons: Klassen btn btn-toolbar) */
+/* Button „Auswahl aufheben“ ganz links in OX' Aktionsleiste (sieht aus wie deren Buttons: Klassen btn btn-toolbar) */
 .bmo-clear-wrap { list-style: none; display: flex; align-items: center; flex: none; }
 .bmo-clear-sel { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .bmo-clear-sel:disabled { cursor: default; opacity: .45; }
@@ -425,14 +425,12 @@ ${ITEM}:not(.small) > .bmo-actions { top: 6px; transform: none; box-sizing: bord
         clearBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); clearSelection(); });
         clearBtn.addEventListener('mousedown', (e) => e.stopPropagation());
         let clearState = '';
-        // Ziel: Kopfzeile direkt über den Mails („Posteingang / 25 Nachrichten“, ul.toolbar.top der Listen-Steuerung), ganz links.
-        // Sie sitzt in jedem Layout über der Liste (OX' Aktionsleiste steht im Layout „vertical“ über dem Lesebereich) und
-        // verschwindet mit der Liste, z. B. in der Vollansicht einer Mail. OX hält teils versteckte Instanzen (Breite 0): die
-        // sichtbare gewinnt. Nur falls es gar keine Kopfzeile gibt: OX' Aktionsleiste.
+        // Ziel: OX' Aktionsleiste (Löschen, Antworten …), ganz links vor „Löschen“. Im Layout „vertical“ steht sie über dem
+        // Lesebereich, sonst über der Liste. OX hält eine zweite, versteckte Instanz (Breite 0): die sichtbare gewinnt.
+        // Nur falls es keine Aktionsleiste gibt: Kopfzeile der Liste („Posteingang / 25 Nachrichten“).
         function clearTarget() {
-            const heads = [...document.querySelectorAll('.io-ox-mail-window .list-view-control > ul.toolbar.top')];
-            if (heads.length) return heads.find((u) => u.offsetWidth > 0) || null;
-            return document.querySelector('.io-ox-mail-window .classic-toolbar-container > ul.classic-toolbar');
+            const visible = (sel) => [...document.querySelectorAll('.io-ox-mail-window ' + sel)].find((u) => u.offsetWidth > 0);
+            return visible('.classic-toolbar-container > ul.classic-toolbar') || visible('.list-view-control > ul.toolbar.top') || null;
         }
         function syncClearButton(count) {
             const toolbar = clearTarget();
