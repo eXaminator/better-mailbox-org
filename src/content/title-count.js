@@ -24,9 +24,15 @@ globalThis.BMO_titleCount = (() => {
 
     function tick() {
         const c = BMO_faviconBadge.readCount();
-        if (c === null || c === count) return;
-        count = c;
+        if (c !== null) count = c;
+        // Immer abgleichen, nicht nur bei geänderter Zahl: Wird der Tab im Hintergrund geladen
+        // (z. B. als Essential-Tab in Zen beim Browserstart), kann eine Titeländerung am Observer
+        // vorbeigehen. apply() schreibt nur bei Abweichung, kostet also nichts.
         apply();
+    }
+
+    function onVisible() {
+        if (document.visibilityState === 'visible') tick();
     }
 
     function start() {
@@ -35,6 +41,7 @@ globalThis.BMO_titleCount = (() => {
             observer = new MutationObserver(apply);
             observer.observe(document.head, { subtree: true, childList: true, characterData: true });
         }
+        document.addEventListener('visibilitychange', onVisible);
         count = null;
         tick();
     }
@@ -44,6 +51,7 @@ globalThis.BMO_titleCount = (() => {
         timer = 0;
         if (observer) observer.disconnect();
         observer = null;
+        document.removeEventListener('visibilitychange', onVisible);
         apply(); // Zahl wieder entfernen
     }
 
